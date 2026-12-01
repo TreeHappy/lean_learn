@@ -173,6 +173,24 @@ Last updated: 2026-12-01.
   executables; `lake exe divergence` output is the source of every quoted
   number in Chapters 3–4.
 
+## Calculus of variations and constrained optimization
+
+- Docs: `docs/calculus-of-variations.md` — Fermat → Lagrange multipliers →
+  first variation → Euler–Lagrange, with worked Lagrangians (straight line,
+  harmonic oscillator, geodesic on a graph) and pointwise constraints
+  (`L + λ(t)g(t,q)`).
+- Lean: `lean/Brane/VariationalCalculus.lean`, namespace `Brane.VarCalc`,
+  imported from `Brane.lean`. Both declarations are proved; no new `sorry`.
+  - `Point = ℝ × ℝ`, `gradient φ p` from `fderiv`.
+  - `lagrange_multiplier_plane` specialises Mathlib's
+    `IsLocalExtrOn.exists_multipliers_of_hasStrictFDerivAt_1d` to an explicit
+    `∃ lam, gradient φ p = lam • gradient ψ p` when `fderiv ψ p ≠ 0`.
+  - `vary q j x`, `action L dt N q`, and `discreteEulerLagrange`: varying one
+    interior vertex of a sampled path gives
+    `∂₂L(q(j-1),q(j)) + ∂₁L(q(j),q(j+1)) = 0` via `HasDerivAt.sum` and Fermat.
+- Verified locally: `lake env lean Brane/VariationalCalculus.lean` and
+  `lake build` pass with no new warnings.
+
 ## Conventions
 
 - Commits: conventional short messages; push to `master` after each unit.

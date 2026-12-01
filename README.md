@@ -32,6 +32,24 @@ lake exe metropolis      # the sampler
 lake exe divergence      # entropy / KL / Wasserstein numerical lab
 ```
 
+## Topic: Calculus of variations and constrained optimization
+
+A second learning track covers finite-dimensional Lagrange multipliers and the
+Euler–Lagrange equation:
+
+* [`docs/calculus-of-variations.md`](docs/calculus-of-variations.md) — from
+  Fermat's theorem to constrained extrema, the first variation, and worked
+  Lagrangians (straight lines, harmonic oscillator, geodesics).
+* [`lean/Brane/VariationalCalculus.lean`](lean/Brane/VariationalCalculus.lean)
+  — `Brane.VarCalc.lagrange_multiplier_plane` (a coordinate version of
+  Mathlib's multiplier theorem) and `Brane.VarCalc.discreteEulerLagrange`
+  (stationarity of a sampled action under variation of one interior vertex).
+
+```console
+cd lean
+lake env lean Brane/VariationalCalculus.lean   # check the new module alone
+```
+
 ## Requirements
 
 * [elan](https://github.com/leanprover/elan), which provides `lean` and `lake`
@@ -67,11 +85,13 @@ cd notes && lake exe verso-serve _out/html-multi
 │   ├── Brane/Exercises.lean  the first exercises
 │   ├── Brane/Playground.lean scratch space
 │   ├── Brane/Metropolis*.lean MCMC sampler, executable, lab, and proofs
+│   ├── Brane/VariationalCalculus.lean Lagrange multipliers + Euler–Lagrange
 │   └── lakefile.toml
 ├── docs/
 │   ├── metropolis*.md        MCMC tutorial, sampler survey, learning plan
 │   ├── entropy-and-kl.md     entropy and KL divergence
 │   ├── wasserstein.md        optimal transport and Wasserstein distance
+│   ├── calculus-of-variations.md  Lagrange multipliers + Euler–Lagrange
 │   └── figures/              diagrams, including the Metropolis figures
 ├── notes/
 │   ├── Notes.lean            manual root: metadata and chapter list

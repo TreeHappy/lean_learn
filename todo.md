@@ -164,7 +164,26 @@ wants to extend the formal side:
 4. Pinsker and Talagrand inequalities: currently explained in Chapter 4 with
    numerical checks, not formalised.
 
-## 6. Later ideas
+## 6. Calculus of variations (new topic)
+
+Done: `docs/calculus-of-variations.md` and
+`lean/Brane/VariationalCalculus.lean` (`Brane.VarCalc`). The code proves a
+coordinate Lagrange-multiplier theorem (wrapping Mathlib's multiplier theorem)
+and the discrete Euler–Lagrange equation for variation of one interior vertex
+of a sampled path. Deliberate gaps, if someone wants to extend the formal
+side:
+
+1. The continuous Euler–Lagrange equation (`∫ L dt`, integration by parts,
+   fundamental lemma) is derived in the docs, not formalised. Mathlib has the
+   integral tools; the missing piece is a clean functional-analytic setting for
+   admissible variations.
+2. Pointwise constraints `g(t,q)=0` and the multiplier function `λ(t)` are
+   explained in the docs; the discrete constrained action is not formalised.
+3. Karush–Kuhn–Tucker (inequality constraints) is still a Mathlib TODO too.
+4. No second-variation / convexity sufficiency theorem: the code gives the
+   necessary stationarity condition only.
+
+## 7. Later ideas
 
 - GA shooting: restate `Shoot.geoAccel` as a GA sandwich
   (`bladeNormSq`-normalized projection), then prove the matrix form and
