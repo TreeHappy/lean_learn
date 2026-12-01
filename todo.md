@@ -148,7 +148,22 @@ The new modules are real definitions with the geometric bridges left open.
    `(A₂₁, A₀₂, A₁₀)` and prove bracket preservation using
    `hatMatrix_commutator`.
 
-## 5. Later ideas
+## 5. Probability and information theory (topic project)
+
+Done: `projects/metropolis` (MCMC + learning track) and
+`lean/Brane/InformationTheory.lean` (finite entropy, KL, JS, 1-D `W₁`, no
+`sorry`). Deliberate gaps, if someone wants to extend the formal side:
+
+1. General `W_p` as an infimum over couplings, plus the triangle inequality.
+   The finite file proves only the exact 1-D CDF formula and its easy axioms.
+2. Equality characterisation for Gibbs' inequality (`D(p‖q) = 0 ↔ p = q`).
+3. Continuous/discrete entropy bridge: `Real.log`, measure-theoretic KL already
+   exists in Mathlib (`InformationTheory/KullbackLeibler/`); connect
+   `Brane.Info.klDiv` to `MeasureTheory.klDiv` for finite types.
+4. Pinsker and Talagrand inequalities: currently explained in Chapter 4 with
+   numerical checks, not formalised.
+
+## 6. Later ideas
 
 - GA shooting: restate `Shoot.geoAccel` as a GA sandwich
   (`bladeNormSq`-normalized projection), then prove the matrix form and

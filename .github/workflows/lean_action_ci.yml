@@ -28,3 +28,21 @@ jobs:
       - name: Build the Verso manual
         working-directory: notes
         run: lake exe notes
+
+  metropolis:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+      - uses: leanprover/lean-action@v1
+        with:
+          lake_package_directory: projects/metropolis
+      - name: Run the sampler
+        working-directory: projects/metropolis
+        run: lake exe metropolis
+      - name: Run the entropy / KL / Wasserstein lab
+        working-directory: projects/metropolis
+        run: lake exe divergence
+      - name: Check the normalizing-constant proof
+        working-directory: projects/metropolis
+        run: lake env lean learn-metropolis/Proofs.lean

@@ -1,0 +1,14 @@
+name = "metropolis"
+version = "0.1.0"
+defaultTargets = ["metropolis", "divergence"]
+
+[[lean_lib]]
+name = "Solver"
+
+[[lean_exe]]
+name = "metropolis"
+root = "Main"
+
+[[lean_exe]]
+name = "divergence"
+root = "Divergence"

@@ -10,6 +10,21 @@ A Lean 4 workspace with the code and its research notebook kept in separate pack
 
 Both packages use Lean `v4.34.0` (the figure generator's [Vizagrams](https://github.com/arademaker/vizagrams) dependency pins this release; see `docs/figures.md`).
 
+## Topic projects
+
+`projects/` holds self-contained topic packages that do not depend on Mathlib:
+
+* [`projects/metropolis/`](projects/metropolis/) — Metropolis–Hastings MCMC,
+  verified normalizing-constant cancellation, and a learning track that runs
+  from sampling into **entropy, KL divergence, and Wasserstein distance**.
+
+```console
+cd projects/metropolis
+lake build
+lake exe metropolis      # the sampler
+lake exe divergence      # entropy / KL / Wasserstein numerical lab
+```
+
 ## Requirements
 
 * [elan](https://github.com/leanprover/elan), which provides `lean` and `lake`
@@ -51,6 +66,8 @@ cd notes && lake exe verso-serve _out/html-multi
 │   ├── Main.lean             the `notes` executable
 │   ├── interactive/          browser demos (plain HTML/JS)
 │   └── lakefile.toml
+├── projects/
+│   └── metropolis/           self-contained MCMC + information-theory topic
 ├── Makefile
 └── README.md
 ```

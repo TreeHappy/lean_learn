@@ -12,4 +12,5 @@ import Brane.ParallelTransport
 import Brane.LieAlgebra
 import Brane.ChartMap
 import Brane.CategoryTheory
+import Brane.InformationTheory
 import Brane.Exercises
