@@ -3,11 +3,11 @@ import Std
 /-!
 # A numerical lab: entropy, KL divergence, and Wasserstein distance
 
-This is the runnable companion to `learn-metropolis/03-entropy-and-kl.md` and
-`learn-metropolis/04-wasserstein.md`.  All distributions are finite arrays of
-nonnegative weights that sum to one, except where noted.
+This is the runnable companion to `docs/entropy-and-kl.md` and
+`docs/wasserstein.md`.  All distributions are finite arrays of nonnegative
+weights that sum to one, except where noted.
 
-Run it from `projects/metropolis` with
+Run it from `lean` with
 
 ```console
 lake exe divergence

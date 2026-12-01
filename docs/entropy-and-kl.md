@@ -36,7 +36,7 @@ two distributions $p$ and $q$ on the *same* set of outcomes. Think:
 > where the intuition is cleanest and where the Lean file proves the theorems.
 > Continuous entropy can be negative; discrete entropy cannot.
 
-The code in [`Brane.InformationTheory`](../../../lean/Brane/InformationTheory.lean)
+The code in [`Brane.InformationTheory`](../lean/Brane/InformationTheory.lean)
 takes exactly this finite picture: a distribution is a function
 `p : Fin n → ℝ`, and the hypotheses `∀ i, 0 < p i` and `∑ i, p i = 1` are
 written out explicitly.
@@ -99,7 +99,7 @@ H(p) \le \log n.
 This is the formal statement that "knowing less means higher entropy". The
 proof is a beautiful one-line application of KL divergence, and it is
 machine-checked as `entropy_le_log_card` in
-[`InformationTheory.lean`](../../../lean/Brane/InformationTheory.lean):
+[`InformationTheory.lean`](../lean/Brane/InformationTheory.lean):
 
 ```lean
 theorem entropy_le_log_card (p : Fin n → ℝ) (hn : 0 < n)
@@ -214,7 +214,7 @@ D(p \Vert q) \ge \sum_i (p_i - q_i) = 0.
 ```
 
 This is **Gibbs' inequality**, machine-checked as `klDiv_nonneg` in
-[`InformationTheory.lean`](../../../lean/Brane/InformationTheory.lean). The
+[`InformationTheory.lean`](../lean/Brane/InformationTheory.lean). The
 termwise lemma is `kl_term_lower`.
 
 > **Why equality only when $p=q$.** The inequality $\log x \le x-1$ is strict
@@ -340,7 +340,7 @@ normalizing constant can be ignored:
   the same constant in numerator and denominator.
 
 Chapter 1 proved the cancellation over exact rationals in
-[`Proofs.lean`](Proofs.lean). The present chapter explains the information
+[`MetropolisProofs.lean`](../lean/Brane/MetropolisProofs.lean). The present chapter explains the information
 quantity that the ratio is measuring.
 
 ### Jensen–Shannon: a symmetric patch
@@ -372,11 +372,10 @@ KL.
 
 ## §3.6 The Lean file
 
-The formal companion lives in the main Mathlib package (not in the
-dependency-free Metropolis project), because it needs `Real.log` and Mathlib's
-big-operator library:
+The formal companion lives in the main Mathlib package under `lean/Brane/`,
+because it needs `Real.log` and Mathlib's big-operator library:
 
-[`lean/Brane/InformationTheory.lean`](../../../lean/Brane/InformationTheory.lean)
+[`lean/Brane/InformationTheory.lean`](../lean/Brane/InformationTheory.lean)
 
 | declaration | statement |
 |---|---|
@@ -410,7 +409,7 @@ executable instead.
 From the repository root:
 
 ```console
-cd projects/metropolis
+cd lean
 lake build
 lake exe divergence
 ```
@@ -434,7 +433,7 @@ JS(p, q)      = 0.101749
 
 1. **By hand.** Compute $H(q)$ for $q=(0.9,0.1)$ from the two surprises
    $-\log 0.9$ and $-\log 0.1$. Confirm you get $0.325083$.
-2. **Change the model.** In [`../Divergence.lean`](../Divergence.lean), change
+2. **Change the model.** In [`Brane/MetropolisDivergence.lean`](../lean/Brane/MetropolisDivergence.lean), change
    `q` to `#[0.75, 0.25]`. Predict whether $D(p \Vert q)$ goes up or down, then
    run it. (Hint: $q$ moved closer to $p$.)
 3. **Asymmetry.** Swap `p` and `q` in the executable and confirm that

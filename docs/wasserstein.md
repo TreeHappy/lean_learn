@@ -167,7 +167,7 @@ W_1(p,q)
 ```
 
 That is exactly the formula formalised as `wasserstein1` in
-[`InformationTheory.lean`](../../../lean/Brane/InformationTheory.lean):
+[`InformationTheory.lean`](../lean/Brane/InformationTheory.lean):
 
 ```lean
 noncomputable def wasserstein1 (p q : Fin n → ℝ) : ℝ :=
@@ -368,7 +368,7 @@ space, Wasserstein is natural.**
 
 ### Lean
 
-The formal file [`InformationTheory.lean`](../../../lean/Brane/InformationTheory.lean)
+The formal file [`InformationTheory.lean`](../lean/Brane/InformationTheory.lean)
 defines the one-dimensional CDF formula and proves its first metric
 properties:
 
@@ -388,7 +388,7 @@ argument, which is a larger project than this chapter.
 
 ### Executable
 
-[`../Divergence.lean`](../Divergence.lean) computes $W_1$ from the CDF formula.
+[`Brane/MetropolisDivergence.lean`](../lean/Brane/MetropolisDivergence.lean) computes $W_1$ from the CDF formula.
 The relevant functions are small enough to read in one sitting:
 
 ```lean
@@ -399,7 +399,7 @@ def wasserstein1 (p q : Array Float) : Float :=
   sumRange (p.size - 1) fun k => Float.abs (cdf p k - cdf q k)
 ```
 
-Run it from `projects/metropolis`:
+Run it from `lean`:
 
 ```console
 lake exe divergence
@@ -426,7 +426,7 @@ and look at blocks 4–6 of the output.
 6. **Gaussians.** Starting from the closed forms, show that for
    $p=\mathcal N(0,1)$ and $q=\mathcal N(t,1)$,
    $D(p \Vert q)=t^2/2$ while $W_2(p,q)=\lvert t\rvert$.
-7. **Code.** Modify `Divergence.lean` to use positions with spacing $2$ instead
+7. **Code.** Modify `MetropolisDivergence.lean` to use positions with spacing $2$ instead
    of $1$. Which distances change, and by how much? (Hint: the CDF formula
    needs a gap factor; KL does not.)
 8. **Prove the easy metric axiom.** Extend `wasserstein1` with a proof of the

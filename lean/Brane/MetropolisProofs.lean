@@ -3,7 +3,7 @@ import Std
 /-!
 # Why Metropolis only needs *differences* of log-density
 
-This file proves, in Lean 4, the claim made in `TUTORIAL.md`:
+This file proves, in Lean 4, the claim made in `docs/metropolis-tutorial.md`:
 
 > the normalizing constant of the posterior cancels out of every
 > accept/reject decision, so the sampler never needs to compute it.
@@ -42,7 +42,7 @@ In log space the acceptance test is
       = (logU(θ') - log Z) - (logU(θ) - log Z)
       = logU(θ') - logU(θ).                          -- log Z cancels!
 
-So the solver can use `logU` directly. `Main.lean` does exactly this:
+So the solver can use `logU` directly. `MetropolisMain.lean` does exactly this:
 `model` returns `prior + ll` (that is `logU`) and `step` accepts
 iff `log u < Δ`.
 
@@ -109,7 +109,7 @@ theorem accept_prob_shift_rat (f : Rat → Rat) (c x y : Rat)
 /-- **The coin flip is unchanged.**
 
 The actual accept/reject decision compares `Δ` with a random threshold
-(`log u` in `Solver.lean`). Any Boolean decision procedure `decide` gives
+(`log u` in `MetropolisSolver.lean`). Any Boolean decision procedure `decide` gives
 the same answer for the shifted and unshifted log-densities. -/
 theorem decision_shift_rat (f : Rat → Rat) (c x y : Rat)
     (decide : Rat → Bool) :

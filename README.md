@@ -10,16 +10,23 @@ A Lean 4 workspace with the code and its research notebook kept in separate pack
 
 Both packages use Lean `v4.34.0` (the figure generator's [Vizagrams](https://github.com/arademaker/vizagrams) dependency pins this release; see `docs/figures.md`).
 
-## Topic projects
+## Topic: Metropolis and information theory
 
-`projects/` holds self-contained topic packages that do not depend on Mathlib:
+The Metropolis–Hastings MCMC track lives in `docs/` (chapters) and
+`lean/Brane/` (code):
 
-* [`projects/metropolis/`](projects/metropolis/) — Metropolis–Hastings MCMC,
-  verified normalizing-constant cancellation, and a learning track that runs
-  from sampling into **entropy, KL divergence, and Wasserstein distance**.
+* [`docs/metropolis.md`](docs/metropolis.md) — project overview and learning path.
+* [`docs/entropy-and-kl.md`](docs/entropy-and-kl.md) and
+  [`docs/wasserstein.md`](docs/wasserstein.md) — the information-theory chapters.
+* [`lean/Brane/MetropolisSolver.lean`](lean/Brane/MetropolisSolver.lean),
+  [`lean/Brane/MetropolisMain.lean`](lean/Brane/MetropolisMain.lean),
+  [`lean/Brane/MetropolisDivergence.lean`](lean/Brane/MetropolisDivergence.lean) —
+  the sampler, its executable, and the entropy/KL/Wasserstein lab.
+* [`lean/Brane/MetropolisProofs.lean`](lean/Brane/MetropolisProofs.lean) —
+  verified normalizing-constant cancellation.
 
 ```console
-cd projects/metropolis
+cd lean
 lake build
 lake exe metropolis      # the sampler
 lake exe divergence      # entropy / KL / Wasserstein numerical lab
@@ -59,15 +66,19 @@ cd notes && lake exe verso-serve _out/html-multi
 │   ├── Brane/Basic.lean      definitions quoted in the notes
 │   ├── Brane/Exercises.lean  the first exercises
 │   ├── Brane/Playground.lean scratch space
+│   ├── Brane/Metropolis*.lean MCMC sampler, executable, lab, and proofs
 │   └── lakefile.toml
+├── docs/
+│   ├── metropolis*.md        MCMC tutorial, sampler survey, learning plan
+│   ├── entropy-and-kl.md     entropy and KL divergence
+│   ├── wasserstein.md        optimal transport and Wasserstein distance
+│   └── figures/              diagrams, including the Metropolis figures
 ├── notes/
 │   ├── Notes.lean            manual root: metadata and chapter list
 │   ├── Notes/*.lean          one module per chapter
 │   ├── Main.lean             the `notes` executable
 │   ├── interactive/          browser demos (plain HTML/JS)
 │   └── lakefile.toml
-├── projects/
-│   └── metropolis/           self-contained MCMC + information-theory topic
 ├── Makefile
 └── README.md
 ```

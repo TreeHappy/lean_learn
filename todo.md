@@ -150,9 +150,10 @@ The new modules are real definitions with the geometric bridges left open.
 
 ## 5. Probability and information theory (topic project)
 
-Done: `projects/metropolis` (MCMC + learning track) and
-`lean/Brane/InformationTheory.lean` (finite entropy, KL, JS, 1-D `W₁`, no
-`sorry`). Deliberate gaps, if someone wants to extend the formal side:
+Done: the MCMC + learning track in `docs/metropolis*.md` and
+`lean/Brane/Metropolis*.lean`, plus `lean/Brane/InformationTheory.lean`
+(finite entropy, KL, JS, 1-D `W₁`, no `sorry`). Deliberate gaps, if someone
+wants to extend the formal side:
 
 1. General `W_p` as an infimum over couplings, plus the triangle inequality.
    The finite file proves only the exact 1-D CDF formula and its easy axioms.

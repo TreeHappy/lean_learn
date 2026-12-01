@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """
-Generates the figures used in TUTORIAL.md section 4 ("Why only differences?").
+Generates the figures used in docs/metropolis-tutorial.md section 4
+("Why only differences?").
 
 Run:  python3 make_figs.py        (needs matplotlib)
-Each figure is written as .png and .svg next to this script.
+Each figure is written as .png and .svg next to this script (docs/figures/).
 """
 import os
 import matplotlib

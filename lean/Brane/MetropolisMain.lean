@@ -1,4 +1,4 @@
-import Solver
+import Brane.MetropolisSolver
 
 def data : Array Float := #[
   2.8, 3.4, 2.9, 3.1, 3.6, 2.7, 3.2, 3.0, 3.5, 2.6,

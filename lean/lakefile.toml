@@ -1,7 +1,7 @@
 name = "brane"
 version = "0.1.0"
 keywords = ["math"]
-defaultTargets = ["Brane"]
+defaultTargets = ["Brane", "metropolis", "divergence"]
 
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
@@ -41,3 +41,12 @@ name = "Vizagrams"
 [[lean_exe]]
 name = "gen-figures"
 root = "Brane.Figures.Gen"
+
+# Metropolis topic code, moved here from its former standalone package.
+[[lean_exe]]
+name = "metropolis"
+root = "Brane.MetropolisMain"
+
+[[lean_exe]]
+name = "divergence"
+root = "Brane.MetropolisDivergence"

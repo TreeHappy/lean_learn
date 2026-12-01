@@ -10,8 +10,8 @@ import Mathlib.Tactic
 /-!
 # Finite information theory: entropy, KL divergence, Wasserstein-1
 
-This file formalises the finite-outcome core of the divergence chapters in
-`projects/metropolis/learn-metropolis/`.  For a distribution
+This file formalises the finite-outcome core of the divergence chapters
+`docs/entropy-and-kl.md` and `docs/wasserstein.md`.  For a distribution
 `p : Fin n → ℝ` (nonnegative, summing to one):
 
 * `entropy p`        = `-∑ i, p i * log (p i)`  (Shannon entropy, nats);

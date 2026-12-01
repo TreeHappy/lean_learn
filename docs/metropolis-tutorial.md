@@ -3,13 +3,14 @@
 This project implements the simplest MCMC sampler — **Random-Walk Metropolis** — with the
 goal of teaching you how the algorithm works and how Lean 4 code is structured.
 
-This directory is the **learning material**: `Proofs.lean` proves why the sampler
-never needs a normalizing constant, and this tutorial walks through the code.
+This chapter is the **learning material**: `Brane/MetropolisProofs.lean` proves why
+the sampler never needs a normalizing constant, and this tutorial walks through
+the code.
 
-> **The runnable code lives one level up:** the swappable-solver version is in
-> `../Solver.lean` (generic `Solver` architecture) and `../Main.lean` (the concrete
-> model and executable). Run it with `lake build && lake exe metropolis` from
-> `projects/metropolis`.
+> **The runnable code lives in the main `lean/` package:** the swappable-solver
+> version is in `Brane/MetropolisSolver.lean` (generic `Solver` architecture) and
+> `Brane/MetropolisMain.lean` (the concrete model and executable). Run it with
+> `cd lean && lake build && lake exe metropolis` from the repository root.
 
 ---
 
@@ -24,8 +25,8 @@ compute the mean and standard deviation of those samples as our estimate.
 
 The scalar version shown below is from the original single-file sampler; in the
 consolidated repo the same logic lives in the generic solver — `metropolis` in
-[`../Solver.lean`](../Solver.lean) (it works on `Array Float`, picking a coordinate
-at random to propose) — and the model/runner in [`../Main.lean`](../Main.lean).
+[`Brane/MetropolisSolver.lean`](../lean/Brane/MetropolisSolver.lean) (it works on `Array Float`, picking a coordinate
+at random to propose) — and the model/runner in [`Brane/MetropolisMain.lean`](../lean/Brane/MetropolisMain.lean).
 
 (The "expected output" above comes from running the sampler; your numbers will match
 exactly since the RNG is seeded deterministically.)
@@ -61,7 +62,7 @@ flowchart TD
     J --> A
 ```
 
-See [`../Solver.lean`](../Solver.lean) (the `metropolis` solver, function `step`) for
+See [`Brane/MetropolisSolver.lean`](../lean/Brane/MetropolisSolver.lean) (the `metropolis` solver, function `step`) for
 the exact code — line ~57:
 
 ```lean
@@ -84,7 +85,7 @@ def metropolis (σ : Float) : Solver := {
 
 ### §1 — The model (log-density)
 
-[`../Main.lean`](../Main.lean)
+[`Brane/MetropolisMain.lean`](../lean/Brane/MetropolisMain.lean)
 
 ```lean
 def model : Model := fun θ =>
@@ -104,7 +105,7 @@ def model : Model := fun θ =>
 
 ### §2 — Random helpers
 
-[`Solver.lean`, lines ~45–55](../Solver.lean)
+[`MetropolisSolver.lean`, lines ~45–55](../lean/Brane/MetropolisSolver.lean)
 
 ```lean
 def randFloat (g : StdGen) : Float × StdGen := ...
@@ -137,7 +138,7 @@ def step (μ : Float) (σ : Float) (g : StdGen) : Float × Bool × StdGen :=
 
 ### §4 — The chain
 
-[`Solver.lean`, `runChain` and `runChainDetailed`](../Solver.lean)
+[`MetropolisSolver.lean`, `runChain` and `runChainDetailed`](../lean/Brane/MetropolisSolver.lean)
 
 ```lean
 def runChain (solver : Solver) (model : Model) (init : Array Float)
@@ -158,7 +159,7 @@ def runChain (solver : Solver) (model : Model) (init : Array Float)
 
 ### §5 — Main
 
-[`../Main.lean`](../Main.lean)
+[`Brane/MetropolisMain.lean`](../lean/Brane/MetropolisMain.lean)
 
 Calls `runChainDetailed`, then computes and prints posterior mean, std, acceptance
 rate, and sample count.
@@ -195,7 +196,7 @@ logs:
 
 Each term is a modest negative number ($-0.5 (x_i - \mu)^2$ is tens or
 hundreds), and the sum stays representable no matter how many observations
-there are. Look at the code in `../Solver.lean` / `../Main.lean`: everything
+there are. Look at the code in `Brane/MetropolisSolver.lean` / `Brane/MetropolisMain.lean`: everything
 is a *sum* of logs (`prior + ll` where `ll` is a fold over
 `- 0.5 * (x - μ) * (x - μ)`).
 
@@ -283,7 +284,7 @@ flowchart LR
 ```
 
 A chain is "just" a **fold over steps whose state is `(θ, generator)`**, seeded
-at a start point and rolled forward 7000 times in `Main.lean`:
+at a start point and rolled forward 7000 times in `MetropolisMain.lean`:
 
 ```lean
 loop (nBurn + nSamples) init gen #[]
@@ -312,7 +313,7 @@ Three structural points worth internalizing:
    function, not a lazily-thunked pseudo-loop.
 
 `runChainDetailed` adds one accumulator field (`nAcc`) to track acceptances so
-`Main.lean` can later report the acceptance rate — the chain loop is otherwise
+`MetropolisMain.lean` can later report the acceptance rate — the chain loop is otherwise
 character-for-character identical, which is the point: **metadata collection
 must not affect the chain itself**.
 
@@ -420,11 +421,11 @@ let Δ := logPosterior μ' - logPosterior μ
 
 Why is that allowed? Bayes' theorem says the posterior is the unnormalized
 density divided by a constant `Z`. This section explains the cancellation and
-walks through the machine-checked proof in [`Proofs.lean`](Proofs.lean).
+walks through the machine-checked proof in [`MetropolisProofs.lean`](../lean/Brane/MetropolisProofs.lean).
 
 ### The proof chain at a glance
 
-The five theorems in [`Proofs.lean`](Proofs.lean) are not independent — each one
+The five theorems in [`MetropolisProofs.lean`](../lean/Brane/MetropolisProofs.lean) are not independent — each one
 rests on the previous step, from pure algebra all the way to the sampler's coin
 flip:
 
@@ -437,7 +438,7 @@ flowchart LR
     T1 -->|applied to log space| T2
     T2 -->|Δ is the input of any accept fn| T3
     T3 -->|specialize acceptProb to a<br/>Boolean test, e.g. log u < Δ| T4
-    T4 --> L["the sampler in Solver.lean<br/>needs no Z"]
+    T4 --> L["the sampler in MetropolisSolver.lean<br/>needs no Z"]
     T5["ratio_rat<br/>(p y / Z) / (p x / Z) = p y / p x"]
     T5 -.-|same cancellation,<br/>non-log form| T2
     style T1 fill:#e8f0fe
@@ -486,7 +487,7 @@ $Z$ is a single number that does not depend on $\theta$, so it is the *same*
 constant in numerator and denominator. That is the entire reason MCMC can
 work with unnormalized densities.
 
-### Reading `Proofs.lean`
+### Reading `MetropolisProofs.lean`
 
 The file proves the cancellation over `Rat` (exact rational numbers). Each
 theorem is stated in the same form as the math above.
@@ -533,7 +534,7 @@ theorem decision_shift_rat (f : Rat → Rat) (c x y : Rat)
 ```
 
 Plain English: whatever Boolean comparison the solver performs on `Δ`
-(in `Solver.lean` it is `Float.log u < Δ`), the answer is the same with or
+(in `MetropolisSolver.lean` it is `Float.log u < Δ`), the answer is the same with or
 without the normalizing constant.
 
 **5. The density ratio is unchanged.**
@@ -549,8 +550,8 @@ and denominator by the same nonzero `Z` cancels.
 ### Checking the proofs yourself
 
 ```bash
-cd projects/metropolis
-lake env lean learn-metropolis/Proofs.lean   # check just the proof file
+cd lean
+lake env lean Brane/MetropolisProofs.lean   # check just the proof file
 ```
 
 The end of the output is:
@@ -576,7 +577,7 @@ and exact.
 
 ### Exercise: prove the integer version
 
-Add this to `Proofs.lean`:
+Add this to `MetropolisProofs.lean`:
 
 ```lean
 theorem diff_shift_int (f : Int → Int) (c x y : Int) :
@@ -591,9 +592,9 @@ theorem diff_shift_int (f : Int → Int) (c x y : Int) :
 
 | Metropolis concept | Math | Lean |
 |---|---|---|
-| unnormalized log posterior | `logU(θ)` | `model θ` (root `Main.lean`) |
+| unnormalized log posterior | `logU(θ)` | `model θ` (root `MetropolisMain.lean`) |
 | log normalizing constant | `log Z` | never computed |
-| log acceptance ratio | `logU(θ') − logU(θ)` | `logp' - logp` inside `metropolis` (`Solver.lean`) |
+| log acceptance ratio | `logU(θ') − logU(θ)` | `logp' - logp` inside `metropolis` (`MetropolisSolver.lean`) |
 | coin flip | `log u < Δ` | `Float.log u < Δ` |
 
 By `posterior_diff_rat`, the `Δ` computed by `step` is exactly the `Δ` of
@@ -603,17 +604,17 @@ real models `Z` is an intractable integral.
 
 ---
 
-## 6. Exercises (modify the code in `projects/metropolis`, then `lake build && lake exe metropolis`)
+## 6. Exercises (modify the code in `lean/Brane`, then `cd lean && lake build && lake exe metropolis`)
 
 ### A. Tune σ
 
-Change `metropolis 0.3` to `metropolis 1.0` in `Main.lean`. Watch acceptance drop to
+Change `metropolis 0.3` to `metropolis 1.0` in `MetropolisMain.lean`. Watch acceptance drop to
 ~0.18 and the chain mix worse. Find the σ that gives ~0.44.
 
 ### B. Add a second parameter
 
 Make the state `#[μ, logσ]` (mean + log standard deviation). Extend `model` in
-`Main.lean` to two dimensions: the prior on `logσ` is very broad, and the
+`MetropolisMain.lean` to two dimensions: the prior on `logσ` is very broad, and the
 likelihood uses `σ = exp σ'`. The sampler (`metropolis`) already handles
 multi-dimensional state — it picks a coordinate at random. Note the acceptance
 formula automatically becomes a 2-D log-posterior.
@@ -632,7 +633,7 @@ of separating model from solver.
 ### E. Make it swappable
 
 Already done in the consolidated repo: `step` is wrapped in a `Solver` struct
-(see [`../Solver.lean`](../Solver.lean)) so you can later plug in Gibbs or HMC
+(see [`Brane/MetropolisSolver.lean`](../lean/Brane/MetropolisSolver.lean)) so you can later plug in Gibbs or HMC
 without touching the loop. Exercise: write a second solver (e.g. Gibbs for the
 normal-mean model) and run both through the same `runChain`.
 
@@ -657,7 +658,7 @@ normal-mean model) and run both through the same `runChain`.
    `(f(μ+h) - f(μ-h)) / (2h)`, then move to SciLean's AD.
 2. **Multiple chains + R-hat** — run 4 chains, check `R̂ < 1.01`.
 3. **Reparameterize** — sample `log σ` instead of `σ` to respect constraints.
-4. **Write a new solver** in `Solver.lean` (e.g. Gibbs or HMC) — see `metropolis`
+4. **Write a new solver** in `MetropolisSolver.lean` (e.g. Gibbs or HMC) — see `metropolis`
    for the interface.
 
 ---
@@ -665,18 +666,19 @@ normal-mean model) and run both through the same `runChain`.
 ## 9. File map
 
 ```
-projects/metropolis/              ← the Lean project (run from here)
-├── Solver.lean                   ← generic Solver + metropolis + runChain
-├── Main.lean                     ← model + executable
-├── Divergence.lean               ← entropy / KL / Wasserstein lab (Ch. 3–4)
-└── learn-metropolis/             ← the learning folder (this dir)
-    ├── TUTORIAL.md               ← this file
-    ├── SAMPLERS.md               ← Ch. 2: the sampler zoo
-    ├── 03-entropy-and-kl.md      ← Ch. 3: entropy, cross-entropy, KL
-    ├── 04-wasserstein.md         ← Ch. 4: optimal transport vs KL
-    ├── Proofs.lean               ← formal proof that only log-density differences
-    │                               matter (check with `lake env lean learn-metropolis/Proofs.lean`)
-    └── images/                   ← figures + the script that makes them
+docs/                             ← the learning material
+├── metropolis-tutorial.md        ← this file (Ch. 1)
+├── metropolis-samplers.md        ← Ch. 2: the sampler zoo
+├── entropy-and-kl.md             ← Ch. 3: entropy, cross-entropy, KL
+├── wasserstein.md                ← Ch. 4: optimal transport vs KL
+└── figures/                      ← figures + the script that makes them
+
+lean/Brane/                       ← the runnable Lean code
+├── MetropolisSolver.lean         ← generic Solver + metropolis + runChain
+├── MetropolisMain.lean           ← model + executable
+├── MetropolisDivergence.lean     ← entropy / KL / Wasserstein lab (Ch. 3–4)
+└── MetropolisProofs.lean         ← formal proof that only log-density differences
+                                    matter (check with `lake env lean Brane/MetropolisProofs.lean`)
 ```
 
 Happy sampling! When you're ready to go deeper, ask about HMC, NUTS, or the

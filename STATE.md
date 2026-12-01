@@ -133,31 +133,44 @@ Last updated: 2026-12-01.
 - Docs: `docs/connections.md`, `docs/lie-algebra.md`; bibliography in
   `references.bib` with a human-readable index in `bibtex.md`.
 
-## Metropolis topic project (`projects/metropolis/`)
+## Metropolis and information-theory topic
 
-- Imported from `TreeHappy/brane` (the original `projects/metropolis`
-  package) and extended with an information-theory track:
-  - `Divergence.lean` — deterministic executable (entropy, cross-entropy, KL,
-    JS, 1-D Wasserstein, Gaussian KL/`W₂`); add `lake exe divergence`.
-  - `learn-metropolis/03-entropy-and-kl.md` — surprise → entropy →
-    cross-entropy → KL, inclusion–exclusion with `H(p,q) = H(p) + D(p‖q)`,
-    Gibbs' inequality, asymmetry, triangle failure, support mismatch,
-    forward/reverse KL, maximum likelihood and variational inference.
-  - `learn-metropolis/04-wasserstein.md` — couplings/transport plans,
-    `W_p`, metric axioms, dual Lipschitz form, 1-D CDF formula, Gaussian
-    closed forms, and the correction that **Wasserstein is not a special
-    case of KL** (only Pinsker/Talagrand inequalities and the discrete-metric
-    `W₁ = TV` bridge).
-  - `learn-metropolis/index.md` updated to the new chapter order.
-- Formal companion in the Mathlib package:
+- Imported from `TreeHappy/brane` (originally a standalone
+  `projects/metropolis` package) and merged into the main `docs/` and `lean/`
+  trees:
+  - `docs/metropolis.md` / `docs/metropolis-project.md` — overview pages.
+  - `docs/metropolis-index.md` — the learning plan.
+  - `docs/metropolis-tutorial.md` — Ch. 1, Metropolis core and proofs.
+  - `docs/metropolis-samplers.md` — Ch. 2, the sampler zoo.
+  - `docs/entropy-and-kl.md` — Ch. 3, surprise → entropy → cross-entropy →
+    KL, with `H(p,q) = H(p) + D(p‖q)`, Gibbs' inequality, asymmetry,
+    triangle failure, support mismatch, forward/reverse KL, maximum
+    likelihood, and variational inference.
+  - `docs/wasserstein.md` — Ch. 4, couplings/transport plans, `W_p`, metric
+    axioms, dual Lipschitz form, 1-D CDF formula, Gaussian closed forms, and
+    the correction that **Wasserstein is not a special case of KL** (only
+    Pinsker/Talagrand inequalities and the discrete-metric `W₁ = TV` bridge).
+  - `docs/figures/` — the Ch. 1 figures and `make_figs.py`.
+  - `lean/Brane/MetropolisSolver.lean` — generic `Solver`, `runChain`,
+    `metropolis`.
+  - `lean/Brane/MetropolisMain.lean` — concrete Bayesian model and the
+    `metropolis` executable.
+  - `lean/Brane/MetropolisDivergence.lean` — deterministic executable
+    (entropy, cross-entropy, KL, JS, 1-D Wasserstein, Gaussian KL/`W₂`);
+    `lake exe divergence`.
+  - `lean/Brane/MetropolisProofs.lean` — normalizing-constant cancellation
+    proofs.
+- Formal entropy/KL/Wasserstein companion:
   `lean/Brane/InformationTheory.lean` (namespace `Brane.Info`) — `entropy`,
   `crossEntropy`, `klDiv`, `klDiv_eq_crossEntropy_sub_entropy`,
   `klDiv_nonneg` (Gibbs), `entropy_le_log_card` (uniform maximises entropy),
   `jsDiv_nonneg`/`jsDiv_comm`, and the 1-D `cdf`/`wasserstein1` with
   nonnegativity, self-distance, and symmetry. Imported from `Brane.lean`.
   No `sorry`.
-- Verified locally: `lake build` in `projects/metropolis` and in `lean/`
-  both pass; `lake exe divergence` output is the source of every quoted
+- Executables are registered in `lean/lakefile.toml`: `metropolis` and
+  `divergence` (both in `defaultTargets`).
+- Verified locally: `lake build` in `lean/` passes and builds both
+  executables; `lake exe divergence` output is the source of every quoted
   number in Chapters 3–4.
 
 ## Conventions

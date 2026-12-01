@@ -2,7 +2,7 @@
 
 Status: **survey** (deep dives come after you pick one).
 
-> Ch. 1 ([TUTORIAL.md](TUTORIAL.md)) built one sampler — random-walk Metropolis —
+> Ch. 1 ([metropolis-tutorial.md](metropolis-tutorial.md)) built one sampler — random-walk Metropolis —
 > and proved it correct. This chapter answers the landscape questions:
 > *what else exists, and why would anyone bother?*
 
@@ -231,5 +231,5 @@ Good options, in the order the repo makes easiest:
    reuse story appeals more than another `step`.
 
 Tell me which one and we'll write its chapter — with the theory, the exact
-`step` (or runner) code against `Solver.lean`, and a comparison run against
+`step` (or runner) code against `MetropolisSolver.lean`, and a comparison run against
 Ch. 1's Metropolis on the same seeded data.
