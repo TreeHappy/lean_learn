@@ -27,7 +27,9 @@ path. The continuous derivation below is the paper version of that code.
 > [`shooting-method.md`](shooting-method.md). For the connection-theoretic
 > reading of the same paths, see [`connections.md`](connections.md). For the
 > ODE integrators used to march the resulting equations forward, see
-> [`ode-numerics.md`](ode-numerics.md).
+> [`ode-numerics.md`](ode-numerics.md). For the Hamiltonian rewriting of the
+> same variational problem and integrators that respect its geometry, see
+> [`hamiltonian-mechanics.md`](hamiltonian-mechanics.md).
 
 ---
 

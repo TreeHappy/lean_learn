@@ -1,235 +1,259 @@
-# Chapter 2 — The sampler zoo
+# The Sampler Zoo — Computation Diagnosis in Action
 
-Status: **survey** (deep dives come after you pick one).
+Chapter 1 ([`metropolis-tutorial.md`](metropolis-tutorial.md)) built one
+sampler: coordinate-wise random-walk Metropolis. It is correct and easy, but a
+[Bayesian workflow](bayesian-workflow.md) does not stop at "correct". Once the
+computation diagnostics say "the chain mixes too slowly", the natural question
+is: *which other `step` should replace it?*
 
-> Ch. 1 ([metropolis-tutorial.md](metropolis-tutorial.md)) built one sampler — random-walk Metropolis —
-> and proved it correct. This chapter answers the landscape questions:
-> *what else exists, and why would anyone bother?*
+This chapter answers that question by surveying the samplers the workflow can
+choose from, then pointing to the ones actually implemented in the repository.
+Everything below is tied to the interface in
+[`lean/Brane/MetropolisSolver.lean`](../lean/Brane/MetropolisSolver.lean):
 
-```mermaid
-flowchart TD
-    M["Metropolis-Hastings<br/>(Ch. 1) — works everywhere,<br/>slow in high dimensions"] --> G["Gibbs<br/>exact coordinate draws"]
-    M --> S["Slice sampling<br/>a smarter proposal trick<br/>so you skip σ tuning"]
-    M --> HMC["Gradient samplers<br/>MALA → HMC → NUTS"]
-    M --- NB["...not chains at all →<br/>Importance, Rejection, SMC<br/>(§4)"]
+```lean
+structure Solver where
+  name : String
+  step : Model → Array Float → StdGen → StepResult
 ```
 
----
+`runChain` never inspects `name`, so choosing a sampler is literally choosing a
+`Solver` value.
 
-## §1 The three knobs every chain sampler tunes
-
-All chain samplers are the Ch. 1 loop with different values for three knobs:
-
-| Knob | Metropolis (Ch. 1) | Trade-off when you change it |
-|---|---|---|
-| **Propose** | `θ + N(0, σ²)` (blind random walk) | Smarter proposals accept more, move further, but cost more per step. |
-| **Gradients** | none — only log-density *values* | Gradients point uphill: dramatically better moves, but the model must be differentiable. |
-| **Conditionals** | nothing known — `logU` is a black box | If some full conditionals are analytically known, you can sample *exactly* along them, no accept/reject needed. |
-
-Two truths to keep in mind through the whole chapter:
-
-- **All valid MCMC satisfies detailed balance** (or generalizations) — the
-  mathematics that guarantees the *stationary distribution is the posterior*.
-  What differentiates samplers is mixing speed, not correctness. Inefficiency
-  shows up as autocorrelation, and Ch. 4 (planned) measures it.
-- **Nothing is universally best.** A sampler is "better" only relative to
-  (model shape × dimension × budget for gradients × how much you trust).
+> [!NOTE]
+> **The one-sentence version.** Samplers differ in how they propose the next
+> state; correctness comes from the acceptance rule that repairs the proposal,
+> and quality comes from how far the chain can move before being repaired.
 
 ---
 
-## §2 Direct samplers — when you don't need to propose
+## 1. The three knobs every chain sampler tunes
 
-Metropolis needs a coin flip because it doesn't know what the density looks
-like locally. Direct samplers replace the coin flip with exact draws over
-sub-regions they understand.
+| Knob | Random-walk Metropolis | What changing it buys | What it costs |
+|---|---|---|---|
+| **Proposal shape** | `θᵢ + N(0,σ²)`, one coordinate | drifted or exact proposals move further per accepted step | more math or gradient calls |
+| **Derivatives** | none; only `model θ` values | `∇ log π` points uphill; HMC follows level sets | model must be differentiable |
+| **Conditionals** | none | exact full conditionals remove rejections | must derive one draw per coordinate |
+
+Two workflow warnings stay in force:
+
+1. **A better sampler fixes computation, not the model.** If the posterior
+   predictive check in [`bayesian-workflow.md`](bayesian-workflow.md) §8 fails,
+   changing from Metropolis to HMC will not help.
+2. **All valid MCMC targets the same posterior.** They differ in mixing speed,
+   tuning burden and cost per step, not in correctness. Autocorrelation and ESS
+   are the measures that matter.
+
+---
+
+## 2. Direct samplers — replacing the coin flip
 
 ### 2.1 Gibbs sampling
 
-**Idea.** If, for each coordinate $i$, you can *draw exactly* from the full
-conditional $p(\theta_i \mid \theta_{-i}, \text{data})$, cycle through
-coordinates. No proposals, no coin flips, no rejections — every move is
-accepted by construction.
+If each full conditional $p(\theta_i\mid\theta_{-i},y)$ can be sampled
+exactly, cycle through coordinates with no proposal and no rejection. For the
+normal-mean model in `MetropolisMain.lean`, the conditional of `μ` is normal in
+closed form, so Gibbs is available.
 
-```mermaid
-flowchart LR
-    A["θᵢ⁽ᵗ⁾"] --> B["draw θ₁ ~ p(θ₁ | rest)<br/>exactly"]
-    B --> C["draw θ₂ ~ p(θ₂ | rest)<br/>exactly"]
-    C --> D["..."]
-    D --> A
-```
+**Why nice.** No step-size tuning and no rejects.
 
-**Why nice.** Zero tuning, zero rejections, and typically excellent mixing
-per coordinate. For our normal-mean model ($\mu \sim \mathcal N(0, 25)$,
-$x_i \sim \mathcal N(\mu, 1)$) the posterior is $\mathcal N(\cdot,\cdot)$ in
-closed form — one Gibbs draw is a whole "good sample".
-
-**Why not always.** (i) Most real models *don't* have conjugate conditionals;
-there it degrades to "Metropolis-within-Gibbs", i.e. nested Metropolis steps
-inside the coordinate loop — same tuning problems, more nesting. (ii) Even
-when conditionals exist, strongly *correlated* coordinates are slow: the chain
-creeps along a diagonal ridge one tiny axis-aligned step at a time, while a
-joint mover (HMC) slides along the ridge in one move. (iii) Each coordinate
-draw needs its own math — `d` coordinates means deriving `d` conditionals.
+**Why not always.** Most models have no conjugate conditionals; then one gets
+"Metropolis within Gibbs", which is the old tuning problem with extra nesting.
+Strongly correlated coordinates also crawl: a coordinate-wise Gibbs chain
+follows a diagonal ridge one tiny axis-aligned step at a time, where HMC can
+slide along it.
 
 ### 2.2 Slice sampling
 
-**Idea.** For each coordinate: (1) draw an auxiliary height `y` below the
-density curve; (2) walk an interval around the current point until bracketing
-the slice `{θ : logp(θ) ≥ log y}`; (3) sample uniformly from that interval.
+Draw a height below the density, bracket the slice
+$\{\theta : \log\pi(\theta)\ge \log y\}$, then sample uniformly inside it. The
+interval adapts to local scale, so there is no `σ` to tune, and it can grow
+across valleys a random walk would miss. The stepping-out and shrinkage
+bookkeeping is more code than one Metropolis step, and coordinate-wise slice
+sampling inherits the correlation problem.
 
-**Why nice.** You never tune a proposal step size; the interval adjusts to
-local scale automatically. Also (unlike Metropolis proposals) the window can
-*grow to cross valleys* the random walker would have missed.
-
-**Why not always.** Stepping out / shrinkage loops are more bookkeeping than a
-single Metropolis step, and still coordinate-wise (so correlated dimensions
-struggle the same way Gibbs does).
+Neither Gibbs nor slice is implemented here; both would be a `Solver` if they
+were.
 
 ---
 
-## §3 Gradient samplers — making moves *informed*
+## 3. Gradient samplers — the implemented upgrade
 
-The log-posterior defines a landscape; `∇ logp(θ)` is the uphill direction.
-Ch. 1's sampler explores like a drunkard's walk; gradient samplers walk with a
-compass. This is the family that modern PPLs (Stan, PyMC, NumPyro) default to.
+The log posterior defines a landscape and `∇ log π(θ)` points uphill.
+Random-walk Metropolis explores it like a drunkard; gradient samplers carry a
+compass. The repository implements two of them in
+[`lean/Brane/Langevin.lean`](../lean/Brane/Langevin.lean), and the theory is in
+[`langevin-dynamics.md`](langevin-dynamics.md).
 
-### 3.1 MALA (Metropolis-adjusted Langevin algorithm)
+### 3.1 MALA — one drifted Gaussian step
 
-**Idea.** Propose $\theta' = \theta + h\,\nabla \log p(\theta) + \sqrt{2h}\,\varepsilon$
-— drift uphill by `h` (a known *Euler step on the Langevin SDE*), noise for
-exploration. Keep the Ch. 1 coin flip, but with a *Hastings correction* because the proposal is now
-asymmetric: the forward and reverse proposal densities differ, so accept with
-
-(asymmetric: the forward and reverse proposal densities differ, so accept
-with)
+The proposal is one Euler–Maruyama step of the Langevin SDE:
 
 ```math
-\min\Bigl(1,\ \exp\bigl(\log p(\theta') - \log p(\theta)
-+ \log q(\theta \mid \theta') - \log q(\theta' \mid \theta)\bigr)\Bigr)
+\theta' = \theta + h\,\nabla\log\pi(\theta) + \sqrt{2h}\,\xi,
+\qquad \xi\sim N(0,I).
 ```
 
-where $q(\theta' \mid \theta) = \mathcal N(\theta + h\,\nabla \log p(\theta),\, 2h)$
-— i.e. the Ch. 1 `Δ` plus two correction terms from the drifted proposal. The
-math rests on the same shift-invariance story as Ch. 1 §5 — the $Z$ argument
-carries over verbatim.
+In Lean:
 
-**Why nice.** Better dimension scaling: random-walk Metropolis needs
-$\sim O(d)$ transitions to traverse the posterior in $d$ dimensions
-(optimal-scaling result); MALA mixing drops to $\sim O(d^{1/3})$ because the
-drift does the long-haul work toward high probability instead of blind
-diffusion.
+```lean
+def malaProposal (h : Float) (grad : GradModel) (θ ξ : Array Float) : Array Float :=
+  addVec (addVec θ (scale h (grad θ))) (scale (Float.sqrt (2 * h)) ξ)
+```
 
-**Why not always.** One Euler step per proposal is short-sighted; to move you
-must either take small steps (slow mixing) or specialize (Ch. 3, HMC fixes
-this by chaining many steps).
-
-### 3.2 HMC (Hamiltonian Monte Carlo)
-
-**Idea.** Introduce a momentum `p` and simulate *Hamiltonian dynamics* on the
-landscape
+The proposal mean depends on the current state, so it is **not symmetric**.
+Metropolis–Hastings needs the correction
 
 ```math
-L(\theta) = \log p(\theta) - \tfrac{1}{2}\, p^{\\!\\top} M^{-1} p
+\log\frac{q(\theta\mid\theta')}{q(\theta'\mid\theta)}
+= \frac{\|\theta'-\theta-h\nabla\log\pi(\theta)\|^2
+      - \|\theta-\theta'-h\nabla\log\pi(\theta')\|^2}{4h},
 ```
 
-for `L` leapfrog steps, then Metropolis flip on total energy error.
-Physically: a ball rolling on the *negative* log-density surface, with
-momentum carrying it through flat regions.
+implemented as `Brane.Langevin.logProposalRatio`. The solver is
 
-**Why nice.** Per-move acceptance ~1, moves hundreds of step-sizes per
-proposal, dramatically lower autocorrelation — for smooth posteriors this is
-usually the best bang per gradient.
+```lean
+def mala (h : Float) (grad : GradModel) : Solver
+```
 
-**Why not always.** Needs gradients (SciLean would supply) and smooth
-dynamics; non-smooth or discrete parameters rule it out.
-Sharp curvature ridges lead to energy errors and rejections; and two knobs
-(`L`, `h`) need tuning.
+with the same `step` signature as `metropolis`.
 
-### 3.3 NUTS (No-U-Turn Sampler)
+**Workflow use.** When acceptance is fine but ESS per iteration is low because
+the random walk is diffusing slowly, MALA's drift takes larger uphill-informed
+steps. It still needs a small `h` for a good acceptance rate.
 
-**Idea.** HMC with an *automatic* trajectory stopping criterion (the "no U
-turn" rule) plus recursive doubling/step-size adaptation during warm-up.
-This is Stan's default "best out-of-the-box" sampler.
+### 3.2 HMC — long energy-preserving trajectories
 
-**Why nice.** Removes the `L` tuning knob, harvests the adaptation logic from
-Ch. 1 §4.5 item 1 (dual averaging, multinomial trajectories),
-so on a new model it "just works" an order of magnitude better than a tuned
-random walk.
+Add a fresh momentum $p\sim N(0,I)$ and define
 
-**Why not always.** Significantly more complex code (recursive doubling,
-multinomial trajectory sampling); for our project the natural milestone is
-MALA → fixed-L HMC → NUTS, with fixed-L HMC already showing the benefit.
+```math
+H(\theta,p) = -\log\pi(\theta) + \tfrac12\|p\|^2 .
+```
+
+The force is `∇ log π`, and the leapfrog step is
+
+```lean
+def leapfrog (h : Float) (grad : GradModel) (θ p : Array Float) :
+    Array Float × Array Float :=
+  let p₁ := addVec p (scale (h / 2) (grad θ))
+  let θ' := addVec θ (scale h p₁)
+  let p' := addVec p₁ (scale (h / 2) (grad θ'))
+  (θ', p')
+```
+
+This is the array version of
+`Brane.Ham.stormerVerlet` in
+[`lean/Brane/Hamiltonian.lean`](../lean/Brane/Hamiltonian.lean): symplectic
+integrators preserve phase-space area and nearly conserve energy, so a long
+trajectory still ends near the same energy shell. After `L` leapfrog steps,
+accept with
+
+```math
+\alpha = \min\bigl(1,\exp(H_{\mathrm{old}}-H_{\mathrm{new}})\bigr).
+```
+
+The solver is `Brane.Langevin.hmc h L grad`.
+
+**Workflow use.** This is the answer when the posterior is smooth and
+moderate-to-high dimensional and random walk / MALA mix too slowly. The cost is
+a gradient of the log posterior and two knobs (`h`, `L`).
+
+### 3.3 NUTS
+
+NUTS automates the trajectory length `L` with a no-U-turn criterion and tunes
+`h` during warm-up. It is the default in Stan and PyMC, but it is not
+implemented here: it needs recursive tree building and is the natural final
+milestone after fixed-`L` HMC.
 
 ---
 
-## §4 Beyond chains — not "better samplers" but different *animals*
+## 4. Beyond chains — different animals
 
-These do not satisfy detailed balance; they're not MCMC at all. But they solve
-problems MCMC cannot (natural streaming, evidence, parallelism), so they belong
-in the picture.
+These methods are not `Solver`s because they are not Markov chains. They solve
+problems MCMC cannot, so they belong in the workflow picture.
 
-| Method | Idea | What it's uniquely good at | Main trap |
+| Method | Idea | Uniquely good at | Main trap |
 |---|---|---|---|
-| **Importance sampling** | draw $\theta$ from a convenient $q$, weight by $w = p(\theta)/q(\theta)$; estimate expectations as $\sum_i w_i \theta_i / \sum_i w_i$ | parallel-friendly, streaming-friendly, gives you the *evidence* $Z$ as a byproduct $\mathrm{mean}(w)$ (Ch. 1 §5 proved MCMC can't get this!) | weights degenerate in high dimension — ESS $\propto$ effective diversity of $q$, which collapses quickly |
-| **Rejection sampling** | sample $\theta \sim q$, accept iff $u < p(\theta) / (M\, q(\theta))$ | *i.i.d. exact* samples, no burn-in at all, $Z$ knowable from the acceptance rate | requires knowing the ratio $p \le M$ — impossible for general unnormalized models without a bound |
-| **SMC (sequential MC)** | population of particles, reweighted + resampled + moved (each "move" is a few MCMC steps) through annealed targets | model comparison, streaming data, and *evidence estimates built-in*; embarrassingly parallel | resampling and badly spaced annealing collapse particle diversity | |
+| importance sampling | draw from `q`, weight by $p/q$ | evidence `Z`, parallelism, streaming | weights degenerate in high dimension |
+| rejection sampling | accept with probability $p/(Mq)$ | i.i.d. exact draws, no burn-in | needs a known bound `M` |
+| SMC | reweight, resample and move particles | model comparison, streaming, annealing | particle collapse |
 
-SMC deserves a note: it uses MCMC *as an inner loop* ("the same Ch. 1 solver") and inherits the whole `Solver` interface — good demonstration of the
-architecture paying off.
-
----
-
-## §5 Comparison / what to pick when
-
-| | Gibbs | Slice | MALA | HMC | NUTS | Importance | SMC |
-|---|---|---|---|---|---|---|---|
-| gradients needed | no | no | yes | yes | yes | no | optional |
-| tuning burden | low | low | step size `h` | `L` + `h` | none (auto-tunes) | a good `q` | particles + schedule |
-| typical accept rate | n/a (no accept) | n/a (no accept) | ~0.57 (opt.) | ~1 | ~1 | n/a | n/a |
-| dimension scaling | coordinate-correlated | coordinate-correlated | $\sim O(d^{1/3})$ | $\sim O(\sqrt d)$ | $\sim O(\sqrt d)$ | collapses | ok w/ moves |
-| our `Solver` interface fit | natural (`step`) | natural (`step`) | natural (`step`) | natural (multi-step `step`) | harder (recursive) | not a chain | loop of loops |
-| best for | conjugate models | 1–5 dims, no tuning | cheap gradient models | smooth, moderate-d | "just works" defaults | evidence `Z`, streaming | evidence, parallel, streaming |
-
-Rules of thumb (debatable, but useful):
-
-- **Conjugate / closed-form conditionals?** → Gibbs first; it's free.
-- **1–5 dims, small data, hate tuning?** → slice sampling or a tuned random walk.
-- **Smooth differentiable model, ≥10 dims?** → HMC/NUTS; the payoff grows with dimension.
-- **Need `Z` / streaming / parallelism?** → importance or SMC; MCMC fundamentally cannot give you the evidence.
+This connects directly to `MetropolisProofs.lean`: MCMC deliberately avoids
+computing $Z$, so if the workflow asks for evidence or predictive comparison,
+one needs a different runner. Chapters 3–4
+([`entropy-and-kl.md`](entropy-and-kl.md), [`wasserstein.md`](wasserstein.md))
+give two ways to compare distributions from samples, but not full LOO/WAIC.
 
 ---
 
-## §6 Where each plug-in touches our architecture
+## 5. What to pick, by workflow symptom
 
-Recall from Ch. 1: `Solver := { name, step }` with `step : Model → Array Float → StdGen → StepResult`.
-Here's what each zoo member asks of that interface:
+| Diagnostic symptom | Natural response | Fit with our code |
+|---|---|---|
+| one-dimensional, no gradient, acceptance near `0.44` | keep random-walk Metropolis | `metropolis σ` |
+| acceptance too low / too high | tune `σ`; then reconsider | change one number in `MetropolisMain.lean` |
+| conjugate conditional available | Gibbs | would be a new `Solver` |
+| want no proposal tuning in 1–5 dimensions | slice | would be a new `Solver` |
+| low ESS per step, gradient available | MALA | implemented: `mala h grad` |
+| high dimension, smooth posterior, long autocorrelation | HMC / NUTS | HMC implemented; NUTS planned |
+| need `Z`, streaming, or parallelism | importance / SMC | different runner, not a `Solver` |
 
-- **Gibbs / slice / MALA / fixed-L HMC**: implement `step`; HMC needs many internal
-  sub-steps plus gradient calls, but the interface is unchanged.
-- **NUTS**: `step` grows to a recursive trajectory builder — still *one* `step`,
-  but it needs a recursive "grow one tree" helper underneath; also worth
-  extending `StepResult` with an adaptation hook.
-- **Importance**: not a `Solver` — it's a *different runner* (parallel over particles).
-  Reuse `Model` and `randFloat` helpers but replace the loop.
-- **SMC**: a runner containing inner `Solver`s (reusing Ch. 1's).
-
-So the honest scorecard: 4 of the 6 are `step`-shaped, which was the design goal.
+Rules of thumb are only rules of thumb: dimension, curvature, gradient cost
+and tuning budget all matter. The workflow loop, not the table, makes the
+final decision.
 
 ---
 
-## §7 Next step: pick a deep dive
+## 6. Comparison table
 
-Good options, in the order the repo makes easiest:
+| | Metropolis | Gibbs | Slice | MALA | HMC | NUTS | Importance | SMC |
+|---|---|---|---|---|---|---|---|---|
+| gradients | no | no | no | yes | yes | yes | no | optional |
+| tuning | `σ` | none | none | `h` | `h`,`L` | auto | good `q` | particles, schedule |
+| acceptance | ~0.44 (1-D) | none | none | ~0.57 (opt.) | ~1 | ~1 | n/a | n/a |
+| dimension scaling | poor | correlated | correlated | $\sim O(d^{1/3})$ | $\sim O(d^{1/2})$ | $\sim O(d^{1/2})$ | collapses | task-dependent |
+| our `Solver` fit | yes | yes | yes | yes | yes | harder | no | runner of runners |
+| implemented here | yes | no | no | yes | yes | no | no | no |
 
-1. **Gibbs** (§2.1) — lightest, exercises the conjugate normal posterior we can
-   verify analytically; great first deep dive.
-2. **Slice sampling** (§2.2) — moderate; stepping-out + shrinkage is a fine
-   "algorithm engineering" exercise and drops the σ-knob entirely.
-3. **MALA + fixed-L HMC** (§3) — the biggest step up (needs autodiff in Lean,
-   which is the real Lesson 3 material), highest performance payoff.
-4. **Importance/SMC** (§4) — a different *runner*; interesting if the `Model`
-   reuse story appeals more than another `step`.
+---
 
-Tell me which one and we'll write its chapter — with the theory, the exact
-`step` (or runner) code against `MetropolisSolver.lean`, and a comparison run against
-Ch. 1's Metropolis on the same seeded data.
+## 7. Proven vs. declared
+
+| Claim | Status | Where |
+|---|---|---|
+| `Solver` has one `step` and `runChain` is solver-agnostic | implemented | `MetropolisSolver.lean` |
+| random-walk Metropolis step | implemented | `metropolis` |
+| MALA proposal and Hastings correction | implemented | `mala`, `logProposalRatio` |
+| HMC leapfrog and energy acceptance | implemented | `hmc`, `leapfrog` |
+| normalizing constant cancels | **proved** | `MetropolisProofs.lean` |
+| OU variance fixed point | **proved** | `ouVariance_fixed` |
+| Gaussian proposal ratio formula | implemented, not proved at measure level | `logProposalRatio` |
+| stationarity / ergodicity of MALA and HMC | explained | not formalized |
+| NUTS, Gibbs, slice, importance, SMC | surveyed | not implemented |
+
+---
+
+## 8. Cheat sheet: concept ↔ Lean name
+
+| Concept | Lean name | File |
+|---|---|---|
+| shared interface | `Solver`, `StepFn`, `StepResult` | `MetropolisSolver.lean` |
+| baseline sampler | `metropolis` | `MetropolisSolver.lean` |
+| informed drift proposal | `malaProposal`, `logProposalRatio` | `Langevin.lean` |
+| MALA solver | `mala` | `Langevin.lean` |
+| energy and leapfrog | `hamiltonianEnergy`, `leapfrog` | `Langevin.lean` |
+| HMC solver | `hmc` | `Langevin.lean` |
+| geometric reason HMC works | `stormerVerlet`, `harmonicVerlet_det` | `Hamiltonian.lean` |
+| distribution comparisons | `kl`, `wasserstein1` | `InformationTheory.lean`, `MetropolisDivergence.lean` |
+
+---
+
+## References
+
+* The loop this chapter serves: [`bayesian-workflow.md`](bayesian-workflow.md).
+* Hands-on baseline: [`metropolis-tutorial.md`](metropolis-tutorial.md).
+* Implemented gradient samplers: [`langevin-dynamics.md`](langevin-dynamics.md).
+* Geometry behind HMC: [`hamiltonian-mechanics.md`](hamiltonian-mechanics.md).
+* A. Gelman, A. Vehtari et al.,
+  [*Bayesian Workflow*](https://avehtari.github.io/Bayesian-Workflow/),
+  especially the chapters on computational diagnostics and model comparison.

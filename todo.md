@@ -183,7 +183,54 @@ side:
 4. No second-variation / convexity sufficiency theorem: the code gives the
    necessary stationarity condition only.
 
-## 7. Later ideas
+## 7. Hamiltonian mechanics and symplectic integrators (new topic)
+
+Done: `docs/hamiltonian-mechanics.md` and `lean/Brane/Hamiltonian.lean`
+(`Brane.Ham`). The code proves the algebraic core: `omega` skew/bilinear,
+Poisson skew-selfness, energy conservation along the flow, `det = 1` as the
+2-D symplectic condition, and determinant/modified-energy invariants for
+symplectic Euler and Verlet on the harmonic oscillator. Deliberate gaps:
+
+1. The `d`-dimensional symplectic vector space and general symplectic maps
+   are not formalised; only the canonical pair `ℝ × ℝ` is present.
+2. Symplecticness of nonlinear `symplecticEuler` / `stormerVerlet` needs an
+   `fderiv` Jacobian computation; only the linear harmonic case is proved.
+3. Backward error analysis (`H̃` as a formal series in `h`) is derived in the
+   docs but not formalised.
+4. No variational-integrator theorem linking `Brane.VarCalc.discreteEulerLagrange`
+   to the symplectic condition.
+
+## 8. Langevin dynamics, MALA, and HMC (new topic)
+
+Done: `docs/langevin-dynamics.md` and `lean/Brane/Langevin.lean`
+(`Brane.Langevin`). Executable `mala` and `hmc` solvers reuse the Ch. 1
+`Solver` interface; `ouVariance_fixed` is proved. Deliberate gaps:
+
+1. Stationarity and ergodicity of MALA/HMC are explained, not proved.
+2. The continuous-time invariant-density theorem for the Langevin SDE is not
+   connected to Mathlib's measure-theoretic probability.
+3. No adaptive step size, U-turn criterion (NUTS), or mass matrix.
+4. The `Float` RNG is the deterministic `StdGen` helper from Ch. 1; a
+   measure-theoretic `ℝ` version of the SDE is not present.
+
+## 9. Bayesian workflow and Metropolis documentation rework
+
+Done: `docs/bayesian-workflow.md` plus a rework of the `docs/metropolis*.md`
+family into the `shooting-method.md` layout. The docs now teach the workflow
+loop (model → prior predictive → compute → diagnose → posterior predictive →
+compare → iterate) while grounding every claim in existing Lean declarations.
+No Lean code changed. Deliberate gaps:
+
+1. Prior predictive and posterior predictive simulators are exercises, not
+   declarations; `randNormal` and `runChain` are the intended hooks.
+2. R̂, ESS, autocorrelation time and trace plots are explained, not
+   implemented. `runChainDetailed` only counts acceptances.
+3. Detailed balance / stationarity of Metropolis is explained mathematically,
+   but `MetropolisProofs.lean` proves only normalizing-constant cancellation.
+4. LOO/WAIC, evidence estimation, importance sampling and SMC are surveyed;
+   none is implemented as a runner.
+
+## 10. Later ideas
 
 - GA shooting: restate `Shoot.geoAccel` as a GA sandwich
   (`bladeNormSq`-normalized projection), then prove the matrix form and

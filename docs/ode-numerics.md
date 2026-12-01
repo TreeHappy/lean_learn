@@ -14,6 +14,11 @@ in [`shooting-method.md`](./shooting-method.md). Here we stay close to the code.
 The Lean twin of the numerical code is
 [`lean/Brane/GamePhysics.lean`](../lean/Brane/GamePhysics.lean).
 
+For long-running systems, ordinary accuracy is not the whole story:
+[`hamiltonian-mechanics.md`](hamiltonian-mechanics.md) explains integrators
+that preserve the geometry of phase space instead of merely shrinking the
+one-step error.
+
 ---
 
 ## 1. A second-order law becomes a four-number state

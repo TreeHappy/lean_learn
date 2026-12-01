@@ -24,7 +24,9 @@ and the numbers are produced by the executable
 [`lean/Brane/MetropolisDivergence.lean`](../lean/Brane/MetropolisDivergence.lean).
 The geometric counterpart — optimal transport — is in
 [`wasserstein.md`](wasserstein.md); the sampler itself is in
-[`metropolis-tutorial.md`](metropolis-tutorial.md).
+[`metropolis-tutorial.md`](metropolis-tutorial.md), and the reason a workflow
+needs both information and geometry is in
+[`bayesian-workflow.md`](bayesian-workflow.md).
 
 > [!IMPORTANT]
 > **The one-paragraph version.** Entropy

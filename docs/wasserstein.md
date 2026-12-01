@@ -14,6 +14,11 @@
 > Wasserstein. They are different constructions that happen to be linked by
 > inequalities. §4.6 makes this precise.
 
+This chapter is the geometric lens of
+[`bayesian-workflow.md`](bayesian-workflow.md): after fitting a model, KL and
+Wasserstein answer different questions about how the fitted distribution
+disagrees with another one.
+
 ---
 
 ## §4.1 The picture: two piles of dirt

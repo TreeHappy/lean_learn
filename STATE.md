@@ -138,10 +138,15 @@ Last updated: 2026-12-01.
 - Imported from `TreeHappy/brane` (originally a standalone
   `projects/metropolis` package) and merged into the main `docs/` and `lean/`
   trees:
-  - `docs/metropolis.md` / `docs/metropolis-project.md` — overview pages.
-  - `docs/metropolis-index.md` — the learning plan.
-  - `docs/metropolis-tutorial.md` — Ch. 1, Metropolis core and proofs.
-  - `docs/metropolis-samplers.md` — Ch. 2, the sampler zoo.
+  - `docs/metropolis.md` / `docs/metropolis-project.md` — overview pages,
+    now framed around the Bayesian workflow.
+  - `docs/metropolis-index.md` — the learning plan, now organized by workflow
+    question.
+  - `docs/metropolis-tutorial.md` — Ch. 1, rewritten in the
+    `shooting-method.md` style: exact definitions, derivation, honest
+    proved/declared ledger, and concept ↔ Lean cheat sheet.
+  - `docs/metropolis-samplers.md` — Ch. 2, the sampler zoo as computation
+    diagnosis; the MALA/HMC formulas now match `Brane.Langevin`.
   - `docs/entropy-and-kl.md` — Ch. 3, surprise → entropy → cross-entropy →
     KL, with `H(p,q) = H(p) + D(p‖q)`, Gibbs' inequality, asymmetry,
     triangle failure, support mismatch, forward/reverse KL, maximum
@@ -173,6 +178,23 @@ Last updated: 2026-12-01.
   executables; `lake exe divergence` output is the source of every quoted
   number in Chapters 3–4.
 
+## Bayesian workflow documentation
+
+- Added `docs/bayesian-workflow.md`, a code-grounded reading of Gelman &
+  Vehtari's *Bayesian Workflow*: generative model, prior predictive check,
+  posterior computation, computation diagnosis, posterior predictive check,
+  comparison, and iteration.
+- Reworked `docs/metropolis-index.md`, `docs/metropolis.md`,
+  `docs/metropolis-project.md`, `docs/metropolis-tutorial.md`, and
+  `docs/metropolis-samplers.md` into that frame. Their layout follows
+  `docs/shooting-method.md`: exact Lean definitions in callouts, derivations,
+  a proved/declared ledger, a file ↔ concept cheat sheet, and references.
+- Cross-linked the workflow page from the Hamiltonian, Langevin, entropy,
+  Wasserstein, and Metropolis pages. No Lean declarations changed in this
+  pass; the prose now distinguishes implemented code from explained
+  mathematics (detailed balance, R̂/ESS, predictive simulators, LOO).
+- Added Bayesian-workflow references to `references.bib` and `bibtex.md`.
+
 ## Calculus of variations and constrained optimization
 
 - Docs: `docs/calculus-of-variations.md` — Fermat → Lagrange multipliers →
@@ -190,6 +212,37 @@ Last updated: 2026-12-01.
     `∂₂L(q(j-1),q(j)) + ∂₁L(q(j),q(j+1)) = 0` via `HasDerivAt.sum` and Fermat.
 - Verified locally: `lake env lean Brane/VariationalCalculus.lean` and
   `lake build` pass with no new warnings.
+
+## Hamiltonian mechanics and stochastic sampling
+
+- Docs: `docs/hamiltonian-mechanics.md` and `docs/langevin-dynamics.md`; they
+  cross-link each other and the existing ODE / Metropolis chapters.
+- `lean/Brane/Hamiltonian.lean`, namespace `Brane.Ham`, imported from
+  `Brane.lean`. No `sorry`.
+  - One canonical phase plane `Phase = ℝ × ℝ`; symplectic form `omega` with
+    skew-symmetry and bilinearity proved.
+  - Partial derivatives via `fderiv`: `dq`, `dp`, `hamiltonianField`,
+    `poisson`; `poisson_skew`, `poisson_self`, `energy_conserved` proved.
+  - `LinMap` (2×2 matrix) with `preserves_omega_iff_det` (`det = 1`) and
+    `det_comp`.
+  - `symplecticEuler` and `stormerVerlet` for separable Hamiltonians; harmonic
+    oscillator specialisations `harmonicSymplecticEuler` / `harmonicVerlet`
+    with determinant-one theorems and the exact modified-energy invariant
+    `verletEnergy`.
+- `lean/Brane/Langevin.lean`, namespace `Brane.Langevin`, imported from
+  `Brane.lean`. No `sorry`.
+  - Reuses `Model`/`Solver`/`randNormal` from `Brane.MetropolisSolver`; new
+    `GradModel` and array helpers (`sqNorm`, `zipWith`, `scale`, `addVec`,
+    `subVec`, `randNormalVec`).
+  - `emStep`, `langevinDrift`, `langevinDiffusion`, exact `ouStep`, and the
+    algebraic `ouVariance_fixed` theorem.
+  - `malaProposal`, `logProposalRatio`, and `mala : Solver` (Euler–Maruyama
+    plus Hastings correction).
+  - `hamiltonianEnergy`, `leapfrog` (array form of `Brane.Ham.stormerVerlet`),
+    and `hmc : Solver`.
+- Verified locally: both modules pass `lake env lean FILE.lean`, and the full
+  `lake build` succeeds after wiring the imports into `Brane.lean`. Only the
+  pre-existing `sorry` warnings remain; neither new module adds a warning.
 
 ## Conventions
 

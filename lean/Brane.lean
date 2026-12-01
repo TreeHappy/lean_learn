@@ -14,4 +14,6 @@ import Brane.ChartMap
 import Brane.CategoryTheory
 import Brane.InformationTheory
 import Brane.VariationalCalculus
+import Brane.Hamiltonian
+import Brane.Langevin
 import Brane.Exercises

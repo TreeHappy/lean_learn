@@ -1,117 +1,162 @@
-# 🎲 Metropolis → Samplers in Lean 4 — the learning plan
+# Metropolis Learning Track — Start Here
 
-Welcome to the learning track for this project. The chapters live in `docs/`;
-the runnable code lives in the main `lean/Brane/` package:
-`MetropolisSolver.lean` (generic solver architecture + Metropolis) and
-`MetropolisMain.lean` (a concrete Bayesian model).
+This track is organized around the
+[Bayesian workflow](https://avehtari.github.io/Bayesian-Workflow/): specify a
+model, check it before fitting, compute the posterior, diagnose the
+computation, check the fitted model, compare and expand. MCMC is one box in
+that loop — an important box, but not the whole analysis.
 
-## 🧭 How the chapters fit together
+The workflow overview is [`bayesian-workflow.md`](bayesian-workflow.md). Every
+chapter below is tied to declarations in
+[`lean/Brane/MetropolisSolver.lean`](../lean/Brane/MetropolisSolver.lean) and
+its neighbours, so you can always read the prose next to the code it explains.
+
+> [!NOTE]
+> **The spine of the track.** Same `Model`, same `Solver` interface, same
+> `runChain` loop; only `step` changes. A workflow diagnosis tells you *which*
+> `step` to choose.
+
+---
+
+## 1. The workflow map
 
 ```mermaid
 flowchart LR
-    C1["Ch. 1 — Metropolis core<br/>(metropolis-tutorial.md)"] --> C2["Ch. 2 — The sampler zoo<br/>(metropolis-samplers.md)"]
-    C2 --> C3["Ch. 3 — Entropy & KL<br/>(entropy-and-kl.md)"]
-    C3 --> C4["Ch. 4 — Wasserstein<br/>(wasserstein.md)"]
-    C4 --> C5["Ch. 5 — Adding a second solver<br/>(planned: hands-on code)"]
-    C5 --> C6["Ch. 6 — Diagnosing chains<br/>(planned: R-hat, ESS, ACT)"]
-    C6 --> C7["Ch. 7 — Beyond MCMC<br/>(planned: importance, SMC, VI)"]
+    W["bayesian-workflow.md<br/>the loop"] --> T["metropolis-tutorial.md<br/>build and run one chain"]
+    T --> S["metropolis-samplers.md<br/>choose a different step"]
+    S --> L["langevin-dynamics.md<br/>MALA + HMC, implemented"]
+    L --> I["entropy-and-kl.md<br/>compare by information"]
+    I --> D["wasserstein.md<br/>compare by transport"]
+    D --> W
 ```
 
-Each chapter has its own markdown file and builds on the previous one. Every
-time a chapter introduces a new sampler, the goal is: **same `Model`, same
-`Solver` interface, same `runChain` loop** — only the `step` changes. That is
-the theme of the whole course.
+| Workflow question | Chapter | Code anchor |
+|---|---|---|
+| What is a Bayesian model, and why simulate before fitting? | [`bayesian-workflow.md`](bayesian-workflow.md) | `Model`, `randNormal` |
+| How does one sampler produce a posterior sample? | [`metropolis-tutorial.md`](metropolis-tutorial.md) | `metropolis`, `runChain` |
+| Why can `model` skip the normalizing constant? | [`metropolis-tutorial.md`](metropolis-tutorial.md) §4 | `MetropolisProofs.*` |
+| What if the chain mixes badly? | [`metropolis-samplers.md`](metropolis-samplers.md) | `Solver.step` |
+| What do the gradient samplers actually do? | [`langevin-dynamics.md`](langevin-dynamics.md) | `mala`, `hmc` |
+| How do we say two distributions disagree? | [`entropy-and-kl.md`](entropy-and-kl.md), [`wasserstein.md`](wasserstein.md) | `kl`, `wasserstein1` |
+| How do we check and compare fitted models? | [`bayesian-workflow.md`](bayesian-workflow.md) §§7–9 | exercises; planned diagnostics |
 
 ---
 
-## 1️⃣ Chapter 1 — Metropolis core ([metropolis-tutorial.md](metropolis-tutorial.md)) ✅ done
+## 2. Chapter-by-chapter
 
-What one MCMC sampler is, and *why it is allowed to work*:
+### 0. Bayesian workflow — the frame
 
-| § | Content |
-|---|---------|
-| §1–§3 | The model (`logPosterior`), the random helpers, one Metropolis `step`, the `runChain` loop |
-| §4 | **Why log-posterior** (underflow, monotonicity) and **how the log-space coin flip** works (`log u < Δ ≡ u < exp Δ`) |
-| §4.4 | How the chain is *built*: state tuple, burn-in at collection, `termination_by` replacing for-loops; variants (init / proposal / collection) |
-| §4.5 | A glimpse of the professional state of the art (adaptive σ, multiple chains, R̂/ESS, Gibbs/MALA/HMC/NUTS, reparameterization) |
-| §5 | The **Lean proofs** that the normalizing constant cancels: `diff_shift_rat` → `posterior_diff_rat` → `decision_shift_rat`, with a Mermaid proof-chain diagram |
-| §6–§9 | Exercises, Lean pitfalls, next steps, file map |
+[`bayesian-workflow.md`](bayesian-workflow.md) introduces the book's tangled
+loop and reads it against the existing model. It is short enough to read first
+and returns at the end to the stages that are still unimplemented: R̂, ESS,
+prior/posterior predictive simulators, and LOO.
 
-Key invariant established in Ch. 1 (proved in `MetropolisProofs.lean`):
-$\Delta = \log U(\theta') - \log U(\theta)$ is all the sampler ever needs —
-$Z$ never computed.
+### 1. Metropolis core — the hands-on chapter
 
-## 2️⃣ Chapter 2 — The sampler zoo ([metropolis-samplers.md](metropolis-samplers.md)) ✅ done (survey)
+[`metropolis-tutorial.md`](metropolis-tutorial.md) walks from the normal-mean
+model in `MetropolisMain.lean` through the exact `step` in
+`MetropolisSolver.lean`, the log-space coin flip, the shape of `runChain`, and
+the machine-checked normalizing-constant cancellation. It closes with an
+honest ledger of what is proved and what is only explained.
 
-The landscape question: *if Metropolis works, why is there any other sampler?*
-and *what makes each one "better"?*
+Key invariant established here:
 
-Planned outline:
-1. **The three knobs** every MCMC sampler tweaks — proposal shape, whose
-   density derivatives it may touch, and how far it moves per accept.
-2. **Direct samplers** — Gibbs sampling (exact conditionals), slice sampling;
-   when "exact inside one coordinate" beats random walking.
-3. **Gradient-based samplers** — Metropolis-adjusted Langevin (MALA), HMC,
-   NUTS: what trading gradients buys you (dimension scaling, far moves,
-   fewer autocorrelated samples) and what they cost (differentiability).
-4. **Beyond pointwise samplers** — importance sampling, rejection sampling,
-   sequential Monte Carlo: not chains at all, and when chains are the wrong
-   tool.
-5. **Comparison table** — dimension sensitivity, need for gradients, tuning
-   burden, ESS-per-iteration, and how each one plugs into our `Solver`
-   interface.
+```text
+Δ = logU(θ') − logU(θ) = log posterior(θ') − log posterior(θ).
+```
 
-## 3️⃣ Chapter 3 — Entropy and KL divergence ([entropy-and-kl.md](entropy-and-kl.md)) ✅ done
+`Z` never appears, and `MetropolisProofs.lean` proves why.
 
-The information-theoretic half of the story:
+### 2. The sampler zoo — computation diagnosis in action
 
-| § | Content |
-|---|---------|
-| §3.1–§3.2 | Distributions, surprise, Shannon entropy, and the maximum-entropy principle |
-| §3.3 | Cross-entropy: the average cost of using the wrong model |
-| §3.4 | KL divergence, the entropy bridge `D(p‖q) = H(p,q) − H(p)`, Gibbs' inequality, asymmetry, triangle failure, infinite support mismatch, local chi-square approximation |
-| §3.5 | Where KL appears: maximum likelihood, variational inference, Jensen–Shannon, and how it relates to Metropolis' normalizing-constant cancellation |
-| §3.6–§3.7 | The Lean proofs in `Brane.InformationTheory`, the executable `MetropolisDivergence.lean`, and exercises |
+[`metropolis-samplers.md`](metropolis-samplers.md) answers "if Metropolis
+works, why are there other samplers?" by asking what a workflow diagnostic
+would recommend: exact conditionals (Gibbs), no step-size tuning (slice),
+uphill drift (MALA), or long energy-preserving trajectories (HMC/NUTS). It
+also explains why importance sampling and SMC are *not* `Solver`s.
 
-## 4️⃣ Chapter 4 — Wasserstein distance ([wasserstein.md](wasserstein.md)) ✅ done
+### 3. Entropy and KL — the information lens
 
-The geometric half, including the correction to a common misconception:
+[`entropy-and-kl.md`](entropy-and-kl.md) develops surprise → entropy →
+cross-entropy → KL, then connects KL back to the log densities the sampler
+already uses. The executable lab is
+[`lean/Brane/MetropolisDivergence.lean`](../lean/Brane/MetropolisDivergence.lean).
 
-| § | Content |
-|---|---------|
-| §4.1–§4.2 | Couplings, transport plans, earth-mover intuition, and three failures of KL as a geometric distance |
-| §4.3 | Why `W_p` is a genuine metric; the Kantorovich–Rubinstein dual view |
-| §4.4 | The 1-D CDF/quantile formula, with worked examples |
-| §4.5 | Closed forms for Gaussians, and a KL-vs-`W₂` comparison table |
-| §4.6 | **Wasserstein is not a special case of KL** — the differences, Pinsker/Talagrand inequalities, and the one genuine special case (`W₁ = TV` for the discrete metric) |
-| §4.7–§4.9 | Choosing between them, the Lean 1-D formalisation, and exercises |
+### 4. Wasserstein — the geometric lens
 
-## 5️⃣ Chapter 5 + 🚧 — hands-on planned chapters
-- **Ch. 5: Second solver** — implement Gibbs (then MALA) against the `Solver`
-  interface and measure them on the same model.
-- **Ch. 6: Diagnosing chains** — implement R̂ and ESS/closest-match ACT in
-  Lean, run them on the Ch. 5 solvers.
-- **Ch. 7: Beyond MCMC** — importance/SMC sketches and where they genuinely
-  outperform all MCMC (model comparison, evidence, streaming data).
+[`wasserstein.md`](wasserstein.md) develops couplings, transport plans, the
+1-D CDF formula, and Gaussian closed forms. Its main corrective lesson is that
+Wasserstein is **not** a special case of KL; the two answer different workflow
+questions about the same fitted distributions.
+
+### 5. Langevin dynamics — the implemented upgrade
+
+[`langevin-dynamics.md`](langevin-dynamics.md) and
+[`lean/Brane/Langevin.lean`](../lean/Brane/Langevin.lean) implement MALA and
+HMC against the same interface. This is the concrete answer when Chapter 1's
+random walk mixes too slowly.
+
+### 6. Planned — diagnostics and beyond
+
+The next workflow boxes to build, in order of usefulness:
+
+1. trace plots, running means, and multiple chains;
+2. split-R̂ and ESS/ACT against the `Array (Array Float)` returned by `runChain`;
+3. prior/posterior predictive simulators using `randNormal`;
+4. importance sampling and SMC as *different runners*, reusing `Model`.
 
 ---
 
-## 🏃 Running the code
+## 3. Proven vs. declared
+
+| Item | Status |
+|---|---|
+| Metropolis step and chain loop | implemented, executable |
+| normalizing-constant cancellation | proved in `MetropolisProofs.lean`, no `sorry` |
+| finite entropy, KL, JS, 1-D Wasserstein | proved in `Brane.Info`, no `sorry` |
+| OU variance fixed point | proved in `Brane.Langevin`, no `sorry` |
+| MCMC detailed balance / stationarity | explained, not formalized |
+| R̂, ESS, predictive checks, LOO | planned |
+
+---
+
+## 4. Running the code
 
 ```bash
 cd lean
 lake build
-lake exe metropolis                            # the sampler of Ch. 1
-lake exe divergence                            # entropy/KL/Wasserstein lab (Ch. 3–4)
-lake env lean Brane/MetropolisProofs.lean     # the proofs of Ch. 1 §5
+lake exe metropolis                            # Ch. 1 chain
+lake exe divergence                            # Ch. 3–4 numerical lab
+lake env lean Brane/MetropolisProofs.lean      # Ch. 1 §4 proof chain
+lake env lean Brane/Langevin.lean              # Ch. 5 solvers
 ```
 
-The formal entropy/KL/Wasserstein statements live in the same Mathlib package
-because they need `Real.log`:
+The RNG is deterministically seeded with `StdGen.mk 12345 67890`, so outputs
+can be checked byte for byte. That is useful for exercises, but remember that
+a single seed is not a convergence diagnostic.
 
-```bash
-lake env lean Brane/InformationTheory.lean
+---
+
+## 5. File map
+
+```text
+docs/
+├── bayesian-workflow.md      the loop, read through the existing code
+├── metropolis.md             short project overview
+├── metropolis-project.md     repository layout and build notes
+├── metropolis-index.md       this file
+├── metropolis-tutorial.md    Ch. 1: model, step, chain, proofs
+├── metropolis-samplers.md    Ch. 2: sampler zoo as computation diagnosis
+├── langevin-dynamics.md      Ch. 5: MALA and HMC
+├── entropy-and-kl.md         Ch. 3
+├── wasserstein.md            Ch. 4
+└── figures/                  Ch. 1 figures + make_figs.py
+
+lean/Brane/
+├── MetropolisSolver.lean     Model, StepResult, Solver, runChain, metropolis
+├── MetropolisMain.lean       concrete model + metropolis executable
+├── MetropolisProofs.lean     normalizing-constant cancellation
+├── MetropolisDivergence.lean entropy/KL/Wasserstein lab
+├── Langevin.lean             MALA, HMC, OU variance fixed point
+└── InformationTheory.lean    finite entropy/KL/JS/Wasserstein theorems
 ```
-
-The RNG is deterministically seeded (`StdGen.mk 12345 67890`) so you always
-see the same numbers — great for verifying exercises by exact output match.

@@ -124,6 +124,23 @@ this page is the human-readable index of the same sources.
 
 ---
 
+## Bayesian workflow and MCMC diagnostics
+
+* A. Gelman, A. Vehtari, R. McElreath, D. Simpson, L. Kennedy, J. Gabry,
+  C. C. Margossian, Y. Yao, P.-C. Bürkner, M. Modrák, and V. Leos Barajas,
+  [*Bayesian Workflow*](https://avehtari.github.io/Bayesian-Workflow/) —
+  free book website; see [`docs/bayesian-workflow.md`](docs/bayesian-workflow.md).
+* A. Gelman, A. Vehtari, D. Simpson, C. C. Margossian, B. Carpenter, Y. Yao,
+  L. Kennedy, J. Gabry, P.-C. Bürkner, and M. Modrák,
+  ["Bayesian Workflow"](https://arxiv.org/abs/2011.01808), arXiv:2011.01808.
+* A. Gelman, X.-L. Meng, and H. Stern, "Posterior predictive assessment of model
+  fitness via realized discrepancies", *Statistica Sinica* 6 (1996), 733–807.
+* A. Vehtari, A. Gelman, D. Simpson, B. Carpenter, and J. Gabry,
+  ["Rank-normalization, folding, and localization: An improved R̂ for assessing
+  convergence of MCMC"](https://arxiv.org/abs/1907.00608), arXiv:1907.00608.
+
+---
+
 ## BibTeX
 
 The machine-readable bibliography is [`references.bib`](references.bib). It

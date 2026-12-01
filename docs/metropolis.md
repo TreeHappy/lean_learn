@@ -1,52 +1,56 @@
-# 🎲 metropolis — probabilistic programming in Lean 4
+# metropolis — Bayesian workflow in Lean 4
 
-Metropolis–Hastings MCMC with a generic solver architecture, plus
-machine-checked proofs of the core invariants. ✨ Topic project in the
-[Brane](../README.md) math exploration repo.
+This topic makes Bayesian computation learnable: a normal-mean model written as
+an unnormalized log density, a generic `Solver` interface, random-walk Metropolis,
+implemented MALA/HMC solvers, and a machine-checked proof of why the sampler
+never needs the normalizing constant. It also places those pieces in the
+[Bayesian workflow](https://avehtari.github.io/Bayesian-Workflow/) — model,
+check, compute, diagnose, check again, compare, iterate.
 
-The learning chapters live in `docs/`; the runnable Lean code lives in the
-main `lean/Brane/` package (so it can share the Mathlib toolchain).
+The chapters live in `docs/`; the runnable Lean code lives in `lean/Brane/`.
 
-## 🗂️ Layout
+## Layout
 
 ```text
 docs/
-├── metropolis-index.md        The learning plan — start here
-├── metropolis-tutorial.md     Ch. 1: Metropolis core, log-space, chain anatomy, proofs
-├── metropolis-samplers.md     Ch. 2: the sampler zoo (Gibbs, slice, MALA, HMC, NUTS, …)
-├── entropy-and-kl.md          Ch. 3: entropy, cross-entropy, KL divergence
-├── wasserstein.md             Ch. 4: optimal transport, and why it is not KL
-├── metropolis-project.md      Short project overview
-└── figures/                   Ch. 1 figures + make_figs.py
+├── bayesian-workflow.md      the iterative loop, read through the code
+├── metropolis-index.md       learning plan — start here
+├── metropolis-tutorial.md    Ch. 1: model, step, chain, proof
+├── metropolis-samplers.md    Ch. 2: sampler zoo as computation diagnosis
+├── langevin-dynamics.md      Ch. 5: SDEs, MALA, HMC
+├── entropy-and-kl.md         Ch. 3: entropy and KL divergence
+├── wasserstein.md            Ch. 4: optimal transport vs KL
+├── hamiltonian-mechanics.md  symplectic geometry behind HMC
+├── metropolis-project.md     short project overview
+└── figures/                  Ch. 1 figures + make_figs.py
 
 lean/Brane/
-├── MetropolisSolver.lean      Model (unnormalized log-density), generic Solver,
-│                              RNG helpers, runChain, metropolis
-├── MetropolisMain.lean        A concrete model (μ ~ N(0,5), 50 obs from N(3,1))
-│                              + the `metropolis` executable
-├── MetropolisDivergence.lean  Entropy / KL / Wasserstein numerical lab (Ch. 3–4)
-│                              + the `divergence` executable
-├── MetropolisProofs.lean      Lean proof that the normalizing constant cancels
-└── InformationTheory.lean     Entropy, KL, Jensen–Shannon, 1-D Wasserstein
+├── MetropolisSolver.lean     Model, StepResult, Solver, runChain, metropolis
+├── MetropolisMain.lean       concrete model + metropolis executable
+├── MetropolisProofs.lean     normalizing-constant cancellation
+├── MetropolisDivergence.lean entropy / KL / Wasserstein lab
+├── Langevin.lean             MALA, HMC, OU variance fixed point
+├── Hamiltonian.lean          symplectic form, Verlet, modified energy
+└── InformationTheory.lean    finite entropy / KL / JS / Wasserstein
 ```
 
 The formal entropy/KL/Wasserstein statements live in
-[`../lean/Brane/InformationTheory.lean`](../lean/Brane/InformationTheory.lean),
+[`../lean/Brane/InformationTheory.lean`](../lean/Brane/InformationTheory.lean)
 because they need `Real.log`.
 
-## 🏗️ Build & run
+## Build & run
 
 From the repository root:
 
 ```bash
 cd lean
 lake build
-lake exe metropolis                         # 👉 run the sampler (deterministic)
-lake exe divergence                         # 👉 entropy/KL/Wasserstein lab
-lake env lean Brane/MetropolisProofs.lean   # ✅ check the proofs (no `sorry`)
+lake exe metropolis                         # run the seeded sampler
+lake exe divergence                         # entropy / KL / Wasserstein lab
+lake env lean Brane/MetropolisProofs.lean   # check the proof file
 ```
 
-Expected (seeded, so exact):
+Expected output of `lake exe metropolis`:
 
 ```text
 true μ = 3.0
@@ -56,12 +60,21 @@ acceptance rate = 0.473000
 num samples = 5000
 ```
 
-## 🎓 Learning track
+## Learning path
 
-Read [`metropolis-index.md`](metropolis-index.md) first — it maps
-the chapters (🧱 Metropolis core → 🦓 sampler zoo → 📊 entropy/KL →
-🚚 Wasserstein → 🔧 second solver → 🔬 diagnostics → 🚀 beyond MCMC).
-Chapter 1 lives in [`metropolis-tutorial.md`](metropolis-tutorial.md), Chapter 2 in
-[`metropolis-samplers.md`](metropolis-samplers.md), Chapters 3–4 in
-[`entropy-and-kl.md`](entropy-and-kl.md) and
-[`wasserstein.md`](wasserstein.md).
+Read [`metropolis-index.md`](metropolis-index.md) first. It maps the workflow
+questions onto chapters:
+
+1. [`bayesian-workflow.md`](bayesian-workflow.md) — what a Bayesian analysis
+   does besides calling a sampler.
+2. [`metropolis-tutorial.md`](metropolis-tutorial.md) — model → proposal →
+   log-space coin flip → chain → proof.
+3. [`metropolis-samplers.md`](metropolis-samplers.md) — what to change when
+   diagnostics say the computation is poor.
+4. [`langevin-dynamics.md`](langevin-dynamics.md) — the two implemented
+   gradient-based solvers.
+5. [`entropy-and-kl.md`](entropy-and-kl.md) and
+   [`wasserstein.md`](wasserstein.md) — comparing distributions after fitting.
+
+The running theme: **same `Model`, same `Solver`, same `runChain`; only `step`
+changes.** The workflow stage that changes is computation, not the model.

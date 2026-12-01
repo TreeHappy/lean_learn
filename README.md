@@ -10,26 +10,41 @@ A Lean 4 workspace with the code and its research notebook kept in separate pack
 
 Both packages use Lean `v4.34.0` (the figure generator's [Vizagrams](https://github.com/arademaker/vizagrams) dependency pins this release; see `docs/figures.md`).
 
-## Topic: Metropolis and information theory
+## Topic: Bayesian workflow, Metropolis, and information theory
 
-The Metropolis–Hastings MCMC track lives in `docs/` (chapters) and
-`lean/Brane/` (code):
+The MCMC track is organized around the
+[Bayesian Workflow](https://avehtari.github.io/Bayesian-Workflow/): model,
+prior predictive check, posterior computation, computational diagnosis,
+posterior predictive check, comparison, and iteration. The chapters live in
+`docs/`; the runnable code lives in `lean/Brane/`:
 
-* [`docs/metropolis.md`](docs/metropolis.md) — project overview and learning path.
+* [`docs/bayesian-workflow.md`](docs/bayesian-workflow.md) — the iterative loop,
+  read directly against the existing model, solver, chain, and proof code.
+* [`docs/metropolis-index.md`](docs/metropolis-index.md) — the learning plan;
+  [`docs/metropolis.md`](docs/metropolis.md) — short project overview.
+* [`docs/metropolis-tutorial.md`](docs/metropolis-tutorial.md) — model, one
+  Metropolis step, log-space coin flip, chain anatomy, and the proved `Z`
+  cancellation.
+* [`docs/metropolis-samplers.md`](docs/metropolis-samplers.md) — the sampler zoo
+  as a response to computation diagnostics.
+* [`docs/langevin-dynamics.md`](docs/langevin-dynamics.md) — implemented MALA
+  and HMC against the same `Solver` interface.
 * [`docs/entropy-and-kl.md`](docs/entropy-and-kl.md) and
-  [`docs/wasserstein.md`](docs/wasserstein.md) — the information-theory chapters.
+  [`docs/wasserstein.md`](docs/wasserstein.md) — the information and transport
+  lenses for comparing fitted distributions.
 * [`lean/Brane/MetropolisSolver.lean`](lean/Brane/MetropolisSolver.lean),
   [`lean/Brane/MetropolisMain.lean`](lean/Brane/MetropolisMain.lean),
-  [`lean/Brane/MetropolisDivergence.lean`](lean/Brane/MetropolisDivergence.lean) —
-  the sampler, its executable, and the entropy/KL/Wasserstein lab.
-* [`lean/Brane/MetropolisProofs.lean`](lean/Brane/MetropolisProofs.lean) —
-  verified normalizing-constant cancellation.
+  [`lean/Brane/MetropolisProofs.lean`](lean/Brane/MetropolisProofs.lean),
+  [`lean/Brane/MetropolisDivergence.lean`](lean/Brane/MetropolisDivergence.lean),
+  [`lean/Brane/Langevin.lean`](lean/Brane/Langevin.lean) — the interface,
+  concrete model, proofs, numerical lab, and gradient solvers.
 
 ```console
 cd lean
 lake build
-lake exe metropolis      # the sampler
-lake exe divergence      # entropy / KL / Wasserstein numerical lab
+lake exe metropolis                          # the seeded sampler
+lake exe divergence                          # entropy / KL / Wasserstein lab
+lake env lean Brane/MetropolisProofs.lean    # the Z-cancellation proofs
 ```
 
 ## Topic: Calculus of variations and constrained optimization
@@ -48,6 +63,42 @@ Euler–Lagrange equation:
 ```console
 cd lean
 lake env lean Brane/VariationalCalculus.lean   # check the new module alone
+```
+
+## Topic: Hamiltonian mechanics and symplectic integrators
+
+The geometry-of-motion track connects the variational chapter to the numerics
+chapter:
+
+* [`docs/hamiltonian-mechanics.md`](docs/hamiltonian-mechanics.md) — from the
+  Legendre transform to the symplectic form, Poisson brackets, symplectic
+  Euler, and Störmer–Verlet.
+* [`lean/Brane/Hamiltonian.lean`](lean/Brane/Hamiltonian.lean) —
+  `Brane.Ham.omega`, `hamiltonianField`, `poisson`, linear symplectic maps
+  (`det = 1`), and exact determinant/modified-energy theorems for the harmonic
+  oscillator.
+
+```console
+cd lean
+lake env lean Brane/Hamiltonian.lean
+```
+
+## Topic: Langevin dynamics, MALA, and HMC
+
+The stochastic-sampler track reuses the Metropolis `Solver` interface:
+
+* [`docs/langevin-dynamics.md`](docs/langevin-dynamics.md) — SDEs and
+  Euler–Maruyama, the Langevin equation, OU stationarity, MALA's Hastings
+  correction, and HMC's leapfrog proposal.
+* [`lean/Brane/Langevin.lean`](lean/Brane/Langevin.lean) —
+  `Brane.Langevin.emStep`, `ouStep`, `ouVariance_fixed`, `mala`, and `hmc`.
+
+The two tracks meet in HMC: its leapfrog step is the array version of
+`Brane.Ham.stormerVerlet`.
+
+```console
+cd lean
+lake env lean Brane/Langevin.lean
 ```
 
 ## Requirements
@@ -86,12 +137,17 @@ cd notes && lake exe verso-serve _out/html-multi
 │   ├── Brane/Playground.lean scratch space
 │   ├── Brane/Metropolis*.lean MCMC sampler, executable, lab, and proofs
 │   ├── Brane/VariationalCalculus.lean Lagrange multipliers + Euler–Lagrange
+│   ├── Brane/Hamiltonian.lean   symplectic form, Poisson bracket, Verlet
+│   ├── Brane/Langevin.lean      Euler–Maruyama, OU, MALA, HMC
 │   └── lakefile.toml
 ├── docs/
-│   ├── metropolis*.md        MCMC tutorial, sampler survey, learning plan
+│   ├── bayesian-workflow.md  the iterative loop, read through the code
+│   ├── metropolis*.md        workflow-framed MCMC tutorial, survey, index
 │   ├── entropy-and-kl.md     entropy and KL divergence
 │   ├── wasserstein.md        optimal transport and Wasserstein distance
 │   ├── calculus-of-variations.md  Lagrange multipliers + Euler–Lagrange
+│   ├── hamiltonian-mechanics.md   symplectic integrators and modified energy
+│   ├── langevin-dynamics.md       SDEs, MALA, and HMC
 │   └── figures/              diagrams, including the Metropolis figures
 ├── notes/
 │   ├── Notes.lean            manual root: metadata and chapter list
