@@ -158,8 +158,10 @@ Last updated: 2026-12-01.
   - `docs/figures/` — the Ch. 1 figures and `make_figs.py`.
   - `lean/Brane/MetropolisSolver.lean` — generic `Solver`, `runChain`,
     `metropolis`.
-  - `lean/Brane/MetropolisMain.lean` — concrete Bayesian model and the
-    `metropolis` executable.
+  - `lean/Brane/BayesDensity.lean` — concrete Bayesian model and the Bayes
+    equation in code (`logU`, `Float.exp`, grid `Z`, `U/Z`).
+  - `lean/Brane/MetropolisMain.lean` — the `metropolis` executable; the
+    `bayes-density` executable prints every term of the Bayes equation.
   - `lean/Brane/MetropolisDivergence.lean` — deterministic executable
     (entropy, cross-entropy, KL, JS, 1-D Wasserstein, Gaussian KL/`W₂`);
     `lake exe divergence`.

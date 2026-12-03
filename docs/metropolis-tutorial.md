@@ -7,10 +7,13 @@ used here is random-walk Metropolis–Hastings.
 
 Everything below cites the actual Lean code. The definitions live in
 [`lean/Brane/MetropolisSolver.lean`](../lean/Brane/MetropolisSolver.lean),
-the concrete model and executable in
-[`lean/Brane/MetropolisMain.lean`](../lean/Brane/MetropolisMain.lean), and the
-normalizing-constant proof in
+the concrete model and the Bayes equation in code in
+[`lean/Brane/BayesDensity.lean`](../lean/Brane/BayesDensity.lean), the sampler
+executable in [`lean/Brane/MetropolisMain.lean`](../lean/Brane/MetropolisMain.lean),
+and the normalizing-constant proof in
 [`lean/Brane/MetropolisProofs.lean`](../lean/Brane/MetropolisProofs.lean).
+For the definitions of `exp`, the integral, conditional density and Bayes'
+theorem itself, see [`bayesian-workflow.md` §0](bayesian-workflow.md#0-notation-and-definitions-read-this-first).
 
 You only need to know that a probability density can be multiplied by a
 constant and renormalized, and that `log(a/b) = log a - log b`.
@@ -60,21 +63,28 @@ substitute for the workflow diagnostics in
 > *unnormalized log posterior*; no probability and no normalizing constant is
 > involved.
 
-The concrete instance is in `MetropolisMain.lean`:
+The concrete instance is in `BayesDensity.lean` (the same code that
+[`bayesian-workflow.md` §2](bayesian-workflow.md#2-stage-1--the-model-is-a-log-density)
+maps term by term to Bayes' theorem):
 
 ```lean
-def model : Model := fun θ =>
-  let μ := θ[0]!
-  let prior := -(μ * μ) / (2.0 * 25.0)
-  let ll := data.foldl (fun acc x => acc - 0.5 * (x - μ) * (x - μ)) 0.0
-  prior + ll
+def logPrior (μ : Float) : Float :=
+  -(μ * μ) / (2.0 * 25.0)
+
+def logLikelihood (μ : Float) : Float :=
+  data.foldl (fun acc x => acc - 0.5 * (x - μ) * (x - μ)) 0.0
+
+def logU (μ : Float) : Float :=
+  logPrior μ + logLikelihood μ
+
+def model : Model := fun θ => logU θ[0]!
 ```
 
 Reading it as Bayes:
 
 ```math
-\underbrace{\texttt{prior}}_{\log p(\mu)}
-+ \underbrace{\texttt{ll}}_{\log p(x\mid\mu) \text{ up to a constant}}
+\underbrace{\texttt{logPrior}(\mu)}_{\log p(\mu)}
++ \underbrace{\texttt{logLikelihood}(\mu)}_{\log p(x\mid\mu) \text{ up to a constant}}
 = \underbrace{\log U(\mu)}_{\texttt{model}(\mu)}.
 ```
 
@@ -395,7 +405,8 @@ $\sqrt{\operatorname{Var}(\mu\mid x)}$, not proofs that the chain converged.
 
 | Fact | Status | Where |
 |---|---|---|
-| `Model` is an unnormalized log density, executable at `Float` | implemented | `MetropolisSolver.lean`, `MetropolisMain.lean` |
+| `Model` is an unnormalized log density, executable at `Float` | implemented | `MetropolisSolver.lean`, `BayesDensity.lean` |
+| Bayes equation `p(μ|x) = exp(logU(μ))/Z` with grid `Z` | implemented | `BayesDensity.lean`, `bayes-density` executable |
 | `metropolis.step` proposes and accepts as described | implemented | `MetropolisSolver.lean` |
 | `runChain` burns in and collects; `runChainDetailed` counts acceptances | implemented | `MetropolisSolver.lean` |
 | subtracting `log Z` does not change the decision | **proved**, no `sorry` | `MetropolisProofs.lean` |
@@ -433,7 +444,8 @@ Run each from `cd lean && lake build && lake exe metropolis`.
 
 | Concept | Lean name | File |
 |---|---|---|
-| unnormalized log posterior | `Model`, `model` | `MetropolisSolver.lean`, `MetropolisMain.lean` |
+| unnormalized log posterior | `Model`, `logU`, `model` | `MetropolisSolver.lean`, `BayesDensity.lean` |
+| posterior density `exp(logU)/Z` | `unnormalizedPosterior`, `evidenceGrid`, `posteriorGrid` | `BayesDensity.lean` |
 | one move | `StepFn`, `Solver.step` | `MetropolisSolver.lean` |
 | random-walk proposal | `randNat`, `randNormal`, `set!` | `MetropolisSolver.lean` |
 | log-space coin flip | `Float.log u < (logp' - logp)` | `metropolis` |

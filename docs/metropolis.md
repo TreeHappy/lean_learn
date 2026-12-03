@@ -26,7 +26,9 @@ docs/
 
 lean/Brane/
 ├── MetropolisSolver.lean     Model, StepResult, Solver, runChain, metropolis
-├── MetropolisMain.lean       concrete model + metropolis executable
+├── BayesDensity.lean         concrete Bayes equation: logU, exp, Z grid
+├── BayesDensityMain.lean     prints every term of that equation
+├── MetropolisMain.lean       metropolis executable for the concrete model
 ├── MetropolisProofs.lean     normalizing-constant cancellation
 ├── MetropolisDivergence.lean entropy / KL / Wasserstein lab
 ├── Langevin.lean             MALA, HMC, OU variance fixed point
@@ -45,6 +47,7 @@ From the repository root:
 ```bash
 cd lean
 lake build
+lake exe bayes-density                      # print p(μ|x) = exp(logU)/Z
 lake exe metropolis                         # run the seeded sampler
 lake exe divergence                         # entropy / KL / Wasserstein lab
 lake env lean Brane/MetropolisProofs.lean   # check the proof file
@@ -66,7 +69,8 @@ Read [`metropolis-index.md`](metropolis-index.md) first. It maps the workflow
 questions onto chapters:
 
 1. [`bayesian-workflow.md`](bayesian-workflow.md) — what a Bayesian analysis
-   does besides calling a sampler.
+   does besides calling a sampler; §0 defines `exp`, `Z` and Bayes' theorem, and
+   §2 shows them in code.
 2. [`metropolis-tutorial.md`](metropolis-tutorial.md) — model → proposal →
    log-space coin flip → chain → proof.
 3. [`metropolis-samplers.md`](metropolis-samplers.md) — what to change when

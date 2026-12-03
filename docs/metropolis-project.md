@@ -35,7 +35,9 @@ docs/
 
 lean/Brane/
 ├── MetropolisSolver.lean      Model, StepResult, Solver, RNG, runChain, metropolis
-├── MetropolisMain.lean        concrete μ model + executable
+├── BayesDensity.lean          concrete μ model + Bayes equation in code
+├── BayesDensityMain.lean      prints logU, exp(logU), Z grid, U/Z
+├── MetropolisMain.lean        metropolis executable
 ├── MetropolisProofs.lean      normalizing-constant cancellation proofs
 ├── MetropolisDivergence.lean  entropy / KL / Wasserstein lab
 ├── Langevin.lean              MALA, HMC, OU variance fixed point
@@ -48,6 +50,7 @@ lean/Brane/
 ```bash
 cd lean
 lake build
+lake exe bayes-density
 lake exe metropolis
 lake exe divergence
 lake env lean Brane/MetropolisProofs.lean
@@ -69,6 +72,7 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`) — no `sorry` or `admit`.
 ## Key ideas
 
 - A model is an unnormalized log-density: `abbrev Model := Array Float → Float`.
+- The Bayes equation itself is code in `BayesDensity.lean`: `U = Float.exp (logU μ)` and `Z` from a midpoint grid; see [`bayesian-workflow.md`](bayesian-workflow.md) §2.
 - Metropolis needs only differences; the normalizing constant cancels — see
   `posterior_diff_rat` and `ratio_rat`.
 - A solver is anything with a `step`; `runChain` is solver-agnostic, so

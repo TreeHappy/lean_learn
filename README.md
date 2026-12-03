@@ -33,15 +33,18 @@ posterior predictive check, comparison, and iteration. The chapters live in
   [`docs/wasserstein.md`](docs/wasserstein.md) — the information and transport
   lenses for comparing fitted distributions.
 * [`lean/Brane/MetropolisSolver.lean`](lean/Brane/MetropolisSolver.lean),
+  [`lean/Brane/BayesDensity.lean`](lean/Brane/BayesDensity.lean),
   [`lean/Brane/MetropolisMain.lean`](lean/Brane/MetropolisMain.lean),
   [`lean/Brane/MetropolisProofs.lean`](lean/Brane/MetropolisProofs.lean),
   [`lean/Brane/MetropolisDivergence.lean`](lean/Brane/MetropolisDivergence.lean),
   [`lean/Brane/Langevin.lean`](lean/Brane/Langevin.lean) — the interface,
-  concrete model, proofs, numerical lab, and gradient solvers.
+  Bayes equation in code, sampler executable, proofs, numerical lab, and
+  gradient solvers.
 
 ```console
 cd lean
 lake build
+lake exe bayes-density                       # p(μ|x) = exp(logU)/Z, in code
 lake exe metropolis                          # the seeded sampler
 lake exe divergence                          # entropy / KL / Wasserstein lab
 lake env lean Brane/MetropolisProofs.lean    # the Z-cancellation proofs

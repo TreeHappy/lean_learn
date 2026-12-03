@@ -52,7 +52,7 @@ Two workflow warnings stay in force:
 
 If each full conditional $p(\theta_i\mid\theta_{-i},y)$ can be sampled
 exactly, cycle through coordinates with no proposal and no rejection. For the
-normal-mean model in `MetropolisMain.lean`, the conditional of `μ` is normal in
+normal-mean model in `BayesDensity.lean`, the conditional of `μ` is normal in
 closed form, so Gibbs is available.
 
 **Why nice.** No step-size tuning and no rejects.
@@ -191,7 +191,7 @@ give two ways to compare distributions from samples, but not full LOO/WAIC.
 | Diagnostic symptom | Natural response | Fit with our code |
 |---|---|---|
 | one-dimensional, no gradient, acceptance near `0.44` | keep random-walk Metropolis | `metropolis σ` |
-| acceptance too low / too high | tune `σ`; then reconsider | change one number in `MetropolisMain.lean` |
+| acceptance too low / too high | tune `σ`; then reconsider | change `metropolis 0.3` in `MetropolisMain.lean` |
 | conjugate conditional available | Gibbs | would be a new `Solver` |
 | want no proposal tuning in 1–5 dimensions | slice | would be a new `Solver` |
 | low ESS per step, gradient available | MALA | implemented: `mala h grad` |

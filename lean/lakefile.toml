@@ -1,7 +1,7 @@
 name = "brane"
 version = "0.1.0"
 keywords = ["math"]
-defaultTargets = ["Brane", "metropolis", "divergence"]
+defaultTargets = ["Brane", "metropolis", "bayes-density", "divergence"]
 
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
@@ -46,6 +46,10 @@ root = "Brane.Figures.Gen"
 [[lean_exe]]
 name = "metropolis"
 root = "Brane.MetropolisMain"
+
+[[lean_exe]]
+name = "bayes-density"
+root = "Brane.BayesDensityMain"
 
 [[lean_exe]]
 name = "divergence"

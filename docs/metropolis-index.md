@@ -32,6 +32,7 @@ flowchart LR
 
 | Workflow question | Chapter | Code anchor |
 |---|---|---|
+| What are `p(μ|x)`, `exp` and `Z`, and how are they coded? | [`bayesian-workflow.md`](bayesian-workflow.md) §§0, 2 | `logU`, `unnormalizedPosterior`, `evidenceGrid` |
 | What is a Bayesian model, and why simulate before fitting? | [`bayesian-workflow.md`](bayesian-workflow.md) | `Model`, `randNormal` |
 | How does one sampler produce a posterior sample? | [`metropolis-tutorial.md`](metropolis-tutorial.md) | `metropolis`, `runChain` |
 | Why can `model` skip the normalizing constant? | [`metropolis-tutorial.md`](metropolis-tutorial.md) §4 | `MetropolisProofs.*` |
@@ -54,7 +55,7 @@ prior/posterior predictive simulators, and LOO.
 ### 1. Metropolis core — the hands-on chapter
 
 [`metropolis-tutorial.md`](metropolis-tutorial.md) walks from the normal-mean
-model in `MetropolisMain.lean` through the exact `step` in
+model in `BayesDensity.lean` through the exact `step` in
 `MetropolisSolver.lean`, the log-space coin flip, the shape of `runChain`, and
 the machine-checked normalizing-constant cancellation. It closes with an
 honest ledger of what is proved and what is only explained.
@@ -112,6 +113,7 @@ The next workflow boxes to build, in order of usefulness:
 | Item | Status |
 |---|---|
 | Metropolis step and chain loop | implemented, executable |
+| Bayes equation `exp(logU)/Z` with grid `Z` | implemented, executable (`bayes-density`) |
 | normalizing-constant cancellation | proved in `MetropolisProofs.lean`, no `sorry` |
 | finite entropy, KL, JS, 1-D Wasserstein | proved in `Brane.Info`, no `sorry` |
 | OU variance fixed point | proved in `Brane.Langevin`, no `sorry` |
@@ -125,6 +127,7 @@ The next workflow boxes to build, in order of usefulness:
 ```bash
 cd lean
 lake build
+lake exe bayes-density                         # Bayes equation in code
 lake exe metropolis                            # Ch. 1 chain
 lake exe divergence                            # Ch. 3–4 numerical lab
 lake env lean Brane/MetropolisProofs.lean      # Ch. 1 §4 proof chain
@@ -154,7 +157,9 @@ docs/
 
 lean/Brane/
 ├── MetropolisSolver.lean     Model, StepResult, Solver, runChain, metropolis
-├── MetropolisMain.lean       concrete model + metropolis executable
+├── BayesDensity.lean         concrete model + Bayes equation in code
+├── BayesDensityMain.lean     prints logU, exp(logU), Z grid, U/Z
+├── MetropolisMain.lean       metropolis executable
 ├── MetropolisProofs.lean     normalizing-constant cancellation
 ├── MetropolisDivergence.lean entropy/KL/Wasserstein lab
 ├── Langevin.lean             MALA, HMC, OU variance fixed point
