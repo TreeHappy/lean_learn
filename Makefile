@@ -1,6 +1,6 @@
 LAKE ?= $(HOME)/.elan/bin/lake
 
-.PHONY: all lean notes serve figures clean
+.PHONY: all lean notes serve figures tabletop-figures clean
 
 all: lean notes
 
@@ -11,6 +11,10 @@ lean:
 # (Brane.Figures.*, rendered with the vendored Vizagrams library).
 figures:
 	cd lean && $(LAKE) exe gen-figures
+
+# Regenerate the Tabletop Bayes plots (plain SVG, no external dependencies).
+tabletop-figures:
+	node docs/figures/make_tabletop_figs.mjs
 
 notes:
 	cd notes && $(LAKE) exe notes

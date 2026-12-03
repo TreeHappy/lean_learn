@@ -104,11 +104,31 @@ cd lean
 lake env lean Brane/Langevin.lean
 ```
 
+## Topic: Tabletop Bayes
+
+A toy project that turns the randomizers used at a table — d20s, damage dice,
+dice pools, cards, a Jenga tower, push-your-luck — into full Bayesian-workflow
+chapters:
+
+* [`docs/tabletop-bayes/project-canvas.md`](docs/tabletop-bayes/project-canvas.md)
+  — the project frame, three arcs, the first duel-log slice, and the success
+  criteria.
+* [`docs/tabletop-bayes/randomizer-systems.md`](docs/tabletop-bayes/randomizer-systems.md)
+  — the deep scan of randomizer families, resolution grammars, and worked
+  event calculations.
+* [`docs/figures/make_tabletop_figs.mjs`](docs/figures/make_tabletop_figs.mjs)
+  — the dependency-free Node generator for the `tt-*.svg` plots.
+
+```console
+make tabletop-figures
+```
+
 ## Requirements
 
 * [elan](https://github.com/leanprover/elan), which provides `lean` and `lake`
 * Neovim with [AstroNvim](https://astronvim.com) (optional, for the editor workflow)
 * `make` (optional)
+* [Node.js](https://nodejs.org/) (optional, for `make tabletop-figures`)
 
 `~/.elan/bin` is added to `PATH` in `~/.bashrc`, and Neovim prepends it to `vim.env.PATH` in `init.lua`.
 Without that entry the Lean language server cannot start, because Neovim does not read shell startup files.
@@ -151,7 +171,8 @@ cd notes && lake exe verso-serve _out/html-multi
 │   ├── calculus-of-variations.md  Lagrange multipliers + Euler–Lagrange
 │   ├── hamiltonian-mechanics.md   symplectic integrators and modified energy
 │   ├── langevin-dynamics.md       SDEs, MALA, and HMC
-│   └── figures/              diagrams, including the Metropolis figures
+│   ├── tabletop-bayes/            tabletop randomizers as Bayesian models
+│   └── figures/              diagrams, including Metropolis and Tabletop figures
 ├── notes/
 │   ├── Notes.lean            manual root: metadata and chapter list
 │   ├── Notes/*.lean          one module per chapter

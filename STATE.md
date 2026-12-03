@@ -156,6 +156,10 @@ Last updated: 2026-12-01.
     the correction that **Wasserstein is not a special case of KL** (only
     Pinsker/Talagrand inequalities and the discrete-metric `W₁ = TV` bridge).
   - `docs/figures/` — the Ch. 1 figures and `make_figs.py`.
+  - `docs/tabletop-bayes/` — a toy project turning tabletop randomizers
+    (d20s, damage dice, pools, cards, towers, push-your-luck) into Bayesian
+    workflow chapters; the canvas and randomizer map are written in the
+    `shooting-method.md` style with computed `tt-*.svg` figures.
   - `lean/Brane/MetropolisSolver.lean` — generic `Solver`, `runChain`,
     `metropolis`.
   - `lean/Brane/BayesDensity.lean` — concrete Bayesian model and the Bayes
@@ -273,4 +277,9 @@ Last updated: 2026-12-01.
   `Shoot.shoot`/`eulerStep`/`rk4Step`/`bowlHeight` the docs cite. The old
   Float mirror `Figures/Numeric.lean` is deleted. Docs: `docs/figures.md`.
 - Replaced the old Node generator `docs/figures/gen-figures.mjs`.
+- Added `docs/figures/make_tabletop_figs.mjs` (`make tabletop-figures`) for
+  the `docs/tabletop-bayes/` plots: dependency-free Node, computes d20/2d6
+  probabilities, pool and order-statistic distributions, hypergeometric
+  draws, seeded duel simulations, Beta posteriors, hazards, and
+  push-your-luck stop rules directly into `tt-*.svg`.
 - Not yet re-verified: the `notes/` Verso build on v4.34.0.
