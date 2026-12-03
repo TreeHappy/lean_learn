@@ -207,7 +207,7 @@ For a d20:
 
 ```math
 P(\text{hit}) =
-\operatorname{clip}\!\left(\frac{21 - (T - m)}{20}, 0, 1\right).
+\mathrm{clip}\!\left(\frac{21 - (T - m)}{20}, 0, 1\right).
 ```
 
 Variants:
@@ -352,7 +352,7 @@ strength checks, initiative.
 **How events are decided:** compare two random variables.
 
 ```math
-\text{attacker wins} \iff X + m_X > Y + m_Y.
+\text{attacker wins} \iff X + m_X \gt Y + m_Y.
 ```
 
 Variants:
@@ -457,7 +457,7 @@ For a tower with per-pull collapse hazard `h_t`:
 
 ```math
 P(\text{collapse at pull } t)
-= h_t \prod_{i<t}(1-h_i).
+= h_t \prod_{i \lt t}(1-h_i).
 ```
 
 The hazard can increase as the tower thins. The randomizer is the physical
@@ -661,7 +661,7 @@ T = \min\{t : D_1 + \cdots + D_t \ge H\}.
 The survival function is
 
 ```math
-P(T > t) = P(D_1 + \cdots + D_t < H).
+P(T \gt t) = P(D_1 + \cdots + D_t \lt H).
 ```
 
 ![the simulated stopping-time distribution and its damage mixture](../figures/tt-duel.svg)
@@ -686,7 +686,7 @@ With pull-dependent hazard `h_t`:
 ```math
 P(T = t) = h_t \prod_{i<t}(1-h_i),
 \qquad
-P(T > t) = \prod_{i \le t}(1-h_i).
+P(T \gt t) = \prod_{i \le t}(1-h_i).
 ```
 
 A constant hazard gives a geometric distribution; a rising hazard gives a
@@ -698,8 +698,8 @@ For a simple “stop at threshold `s`, bust on a 1” game, the banked total is
 
 ```math
 B = \begin{cases}
-0, & \text{if a 1 appears before the total reaches } s,\\
-\text{the first total} \ge s, & \text{otherwise}.
+0, & \text{if a 1 appears before the total reaches}\ s,\\
+\text{the first total}\ \ge s, & \text{otherwise}.
 \end{cases}
 ```
 

@@ -381,7 +381,7 @@ The fight has three layers.
 
 ```math
 p_{\text{hit}}
-= \operatorname{clip}\!\left(\frac{21 - (\text{target} - \text{attack})}{20}, 0, 1\right).
+= \mathrm{clip}\!\left(\frac{21 - (\text{target} - \text{attack})}{20}, 0, 1\right).
 ```
 
 **2. Damage layer.** On a hit:
