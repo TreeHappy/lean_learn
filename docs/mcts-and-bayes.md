@@ -192,11 +192,37 @@ the search is:
 In symbols, the rule is
 
 ```math
-\text{UCT}(a) = \bar{x}_a + c\sqrt{\frac{\log N}{N_a}},
+\text{UCT}(a) = \bar{x}_a + c\sqrt{\frac{\log N}{N_a}}.
 ```
 
-which is the Lean score above; the only extra rule in the code is the huge
-value for an unvisited child, so every action is tried once.
+Here `a` is one legal action at the decision node, and `UCT(a)` is the score
+assigned to that action; the search visits the child with the largest score.
+The symbols are:
+
+| Symbol | Meaning | In the Lean code |
+|---|---|---|
+| `a` | a legal action at this decision node (one child, or bandit arm) | an element of `children` |
+| `UCT(a)` | the selection score for action `a` | the return value of `uctScore` |
+| `x̄_a` | the sample mean payoff observed through action `a`, from the parent player's point of view | `child.mean`, negated when `child.owner ≠ parentPlayer` |
+| `N` | the total number of visits to the parent decision node | `parentVisits` |
+| `N_a` | the number of visits to the child reached by action `a` | `child.visits` |
+| `c` | the exploration constant: a non-negative tuning parameter; larger values explore more | `c` (`mcts-demo` uses `1.4`) |
+| `log` | the natural logarithm; changing the base only rescales `c` | `Float.log` |
+| `sqrt` | the square root | `Float.sqrt` |
+
+The term `x̄_a` is **exploitation**: it is the payoff estimate for this action.
+The term `c√(log N / N_a)` is **exploration**: it grows when the parent has
+many visits (`N` large) or the child has few (`N_a` small), and shrinks as the
+child is visited more. The two terms are added because UCT chooses the action
+with the best optimistic estimate.
+
+If the formula is copied as plain text, the square root can disappear. The
+intended expression is `c` times the square root of `log N / N_a`, not `c`
+times `log N / N_a`.
+
+This is the Lean score above; the only extra rule in the code is the huge
+value for an unvisited child (`N_a = 0`), so every action is tried once. The
+formula itself would divide by zero in that case.
 
 #### A worked UCT choice
 
