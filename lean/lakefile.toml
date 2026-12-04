@@ -54,3 +54,13 @@ root = "Brane.BayesDensityMain"
 [[lean_exe]]
 name = "divergence"
 root = "Brane.MetropolisDivergence"
+
+# Tabletop dice: exact distributions, resolution rules, duel log, dice pool.
+[[lean_exe]]
+name = "tabletop-dice"
+root = "Brane.TabletopMain"
+
+# Plain UCT MCTS on Nim, push-your-luck, and Bayes-adaptive push.
+[[lean_exe]]
+name = "mcts-demo"
+root = "Brane.MCTSMain"

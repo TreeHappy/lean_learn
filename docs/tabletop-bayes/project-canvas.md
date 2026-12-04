@@ -580,8 +580,10 @@ keep the reader from confusing a pretty figure with evidence.
 | `tt-prior-posterior.svg` | prior, likelihood, and posterior for a hit rate | §5 |
 | `tt-tower.svg` | rising collapse hazard and survival curve | §3.4 |
 | `tt-push-luck.svg` | expected banked total and observed totals under two stop rules | §3.4 |
-| `lean/Brane/Tabletop/Duel.lean` | attack, damage, criticals, HP, stopping time | planned |
-| `lean/Brane/Tabletop/DicePool.lean` | count successes, botches, highest of pool | planned |
+| `lean/Brane/Tabletop/Dice.lean` | dN, sums, advantage, keep-highest, exploding dice, exact pmfs | implemented |
+| `lean/Brane/Tabletop/Resolution.lean` | threshold, roll-under, margin, bands, count, highest, opposed | implemented |
+| `lean/Brane/Tabletop/Duel.lean` | attack, damage, criticals, HP, stopping time, hit-rate `Model` | implemented |
+| `lean/Brane/Tabletop/DicePool.lean` | count successes, botches, highest of pool, binomial comparison | implemented |
 | `lean/Brane/Tabletop/Cards.lean` | draws with and without replacement | planned |
 
 ---

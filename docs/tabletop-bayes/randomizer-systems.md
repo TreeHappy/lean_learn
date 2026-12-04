@@ -792,6 +792,16 @@ The core split is deliberate:
 That keeps the randomizer scan separate from the Bayesian machinery and makes
 each piece testable on its own.
 
+> [!NOTE]
+> **What is implemented.** The dice half of the map is in
+> `lean/Brane/Tabletop/{Dice,Resolution,Duel,DicePool}.lean`. It contains the
+> seeded samplers (`rollDie`, `rollND`, advantage, keep-highest, exploding
+> dice), the exact finite pmfs (`sumPmf`, `maxPmf`, `minPmf`, `poolPmf`), the
+> resolution grammars, the full duel simulator with its Beta–Bernoulli
+> `Model`, and the botched-pool comparison with the binomial approximation.
+> `lake exe tabletop-dice` prints the worked §5 calculations and a seeded duel
+> log, and fails if an exact probability disagrees with its closed form.
+
 ---
 
 ## 9. Derived vs. assumed

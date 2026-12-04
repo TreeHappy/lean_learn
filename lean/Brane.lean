@@ -16,4 +16,9 @@ import Brane.InformationTheory
 import Brane.VariationalCalculus
 import Brane.Hamiltonian
 import Brane.Langevin
+import Brane.Tabletop.Dice
+import Brane.Tabletop.Resolution
+import Brane.Tabletop.DicePool
+import Brane.Tabletop.Duel
+import Brane.MCTS
 import Brane.Exercises

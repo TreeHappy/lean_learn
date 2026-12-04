@@ -1,7 +1,7 @@
 # Project state
 
 A running log of where the project stands, so any session can pick up here.
-Last updated: 2026-12-01.
+Last updated: 2026-12-04.
 
 ## Repo & infrastructure
 
@@ -160,6 +160,17 @@ Last updated: 2026-12-01.
     (d20s, damage dice, pools, cards, towers, push-your-luck) into Bayesian
     workflow chapters; the canvas and randomizer map are written in the
     `shooting-method.md` style with computed `tt-*.svg` figures.
+  - `lean/Brane/Tabletop/{Dice,Resolution,Duel,DicePool}.lean` — the dice
+    layer: seeded samplers, exact finite pmfs, resolution grammars, a full
+    duel simulator with a Beta–Bernoulli hit-rate `Model`, and the botched
+    pool / binomial comparison. `lake exe tabletop-dice` runs the checks and
+    prints a seeded log.
+  - `docs/mcts-and-bayes.md` and `lean/Brane/MCTS.lean` — plain UCT with
+    explicit decision and chance nodes, three tabletop examples (Nim,
+    known-d6 push-your-luck, Bayes-adaptive push with a Beta posterior), and
+    a conceptual account of policy priors, value networks, and self-play that
+    distinguish AlphaGo/AlphaZero from plain MCTS. `lake exe mcts-demo` prints
+    the search statistics.
   - `lean/Brane/MetropolisSolver.lean` — generic `Solver`, `runChain`,
     `metropolis`.
   - `lean/Brane/BayesDensity.lean` — concrete Bayesian model and the Bayes

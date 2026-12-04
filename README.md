@@ -123,6 +123,40 @@ chapters:
 make tabletop-figures
 ```
 
+The dice modules are executable too:
+
+```console
+cd lean
+lake exe tabletop-dice
+```
+
+It prints the worked d20, 2d6, dice-pool, and duel calculations, a seeded
+combat log, and checks the exact probabilities against their closed forms.
+
+## Topic: MCTS, AlphaGo, and Bayesian planning
+
+A third connection between the game code and the Bayesian track:
+
+* [`docs/mcts-and-bayes.md`](docs/mcts-and-bayes.md) — plain UCT, the
+  tabletop chance-node connection, three ways to combine MCTS with a
+  posterior, and exactly which pieces AlphaGo and AlphaZero added (policy
+  priors, value networks, self-play).
+* [`lean/Brane/MCTS.lean`](lean/Brane/MCTS.lean) — executable UCT for
+  deterministic Nim, known-d6 push-your-luck, and Bayes-adaptive
+  push-your-luck with a Beta posterior over the bust rate.
+* [`lean/Brane/MCTSMain.lean`](lean/Brane/MCTSMain.lean) — the demo
+  executable.
+
+```console
+cd lean
+lake exe mcts-demo
+```
+
+The demo prints the chosen action, visit count, and estimated value for each
+example. In the Bayes-adaptive game the chance probabilities are posterior
+predictive: after more safe rolls the estimated bust probability falls and the
+search becomes willing to roll again.
+
 ## Requirements
 
 * [elan](https://github.com/leanprover/elan), which provides `lean` and `lake`
