@@ -408,16 +408,32 @@ At a decision node, each legal action is like a slot-machine arm:
 * we want to spend most pulls on the best arm, but still try the others enough
   to be confident.
 
-If we pull arm `a` exactly `N_a` times and observe average reward `x̄_a`, a
-standard confidence bound says the true mean is likely inside an interval of
-roughly
+If we pull arm `a` exactly `N_a` times and observe average reward `x̄_a`, the
+true mean `μ_a` is unknown. For rewards in `[0, 1]`, Hoeffding's inequality
+bounds how far the sample mean can stray:
 
 ```math
-\bar{x}_a \pm \sqrt{\frac{2\log N}{N_a}},
+P\bigl(|\bar{x}_a - \mu_a| \ge \varepsilon\bigr)
+  \le 2\exp(-2 N_a \varepsilon^2).
 ```
 
-where `N` is the total number of pulls. The `log N` is the price of testing
-many arms; the `1/N_a` says that more samples shrink the interval.
+Choosing
+
+```math
+\varepsilon = \sqrt{\frac{2\log N}{N_a}}
+```
+
+makes the failure probability small across all rounds. So, with high
+probability,
+
+```math
+\mu_a \le \bar{x}_a + \sqrt{\frac{2\log N}{N_a}}.
+```
+
+The right-hand side is an **upper confidence bound**. The `log N` is the price
+of making the bound hold simultaneously over many rounds and arms, not just at
+one fixed time. The `1/N_a` says that more samples shrink the interval: a
+larger `N_a` makes the estimate more reliable, so its bonus shrinks.
 
 The UCB1 rule chooses the arm with the largest upper confidence bound:
 
@@ -431,9 +447,38 @@ theoretical `sqrt 2` and lets you tune the balance. The strategy is often
 called **optimism in the face of uncertainty**: act as if an uncertain action
 might be as good as its upper confidence bound.
 
-For a stationary bandit, UCB1 has logarithmic regret: the number of times a
-suboptimal arm is pulled grows like `O(log N)`, not linearly. That is the
-formal reason the exploration term works.
+Without the bonus, a greedy rule that always picks the highest observed mean
+can lock onto an arm that got lucky early: it stops sampling the alternatives,
+so it never discovers whether they are better. The bonus forces enough visits
+to uncertain arms to rule them out. If a doubtful arm is truly worse, its mean
+stays low and its bonus shrinks; if it is better, more samples raise its mean.
+
+Why does this produce logarithmic regret? Let `μ*` be the best true mean and
+let `Δ_a = μ* - μ_a` be the gap for a suboptimal arm `a`. Write `r_a` for the
+exploration radius. If UCB1 selects `a` instead of the best arm `a*`, then
+
+```math
+\bar{x}_a + r_a \ge \bar{x}_{a*} + r_{a*}.
+```
+
+On the high-probability event that every mean lies inside its confidence
+interval, `x̄_{a*} + r_{a*} ≥ μ*` and `x̄_a ≤ μ_a + r_a`. Therefore
+
+```math
+\mu_a + 2r_a \ge \mu^*
+\quad\Longrightarrow\quad
+r_a \ge \frac{\Delta_a}{2}.
+```
+
+Substituting `r_a = sqrt(2 log N / N_a)` gives
+
+```math
+N_a \le \frac{8\log N}{\Delta_a^2}.
+```
+
+So each suboptimal arm is pulled only `O(log N / Δ_a²)` times: the worse it
+is, the faster it is ruled out. Summed over arms, this is logarithmic rather
+than linear regret. That is the formal reason the exploration term works.
 
 ### 3.2 UCT applies the bandit rule at every node
 
