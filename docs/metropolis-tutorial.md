@@ -214,7 +214,7 @@ The mathematical acceptance rule is
 \qquad \Delta = \log U(\theta') - \log U(\theta).
 ```
 
-The code never evaluates `exp Δ`. For $u\sim\operatorname{Uniform}(0,1)$,
+The code never evaluates `exp Δ`. For $u\sim\mathrm{Uniform}(0,1)$,
 
 ```math
 u < e^\Delta \quad\Longleftrightarrow\quad \log u < \Delta
@@ -397,7 +397,7 @@ Three structural points:
 
 `MetropolisMain.lean` then folds the collected samples to compute mean and
 standard deviation. Those numbers are estimates of $E[\mu\mid x]$ and
-$\sqrt{\operatorname{Var}(\mu\mid x)}$, not proofs that the chain converged.
+$\sqrt{\mathrm{Var}(\mu\mid x)}$, not proofs that the chain converged.
 
 ---
 

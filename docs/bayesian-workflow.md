@@ -565,7 +565,7 @@ underflows to zero for large negative `Δ` — the code uses monotonicity of
 
 ```math
 u < e^\Delta \quad\Longleftrightarrow\quad \log u < \Delta,
-\qquad u \sim \operatorname{Uniform}(0,1).
+\qquad u \sim \mathrm{Uniform}(0,1).
 ```
 
 Here `u ~ Uniform(0,1)` is as in §0.2. The guard `if u == 0.0 then 0.000001
